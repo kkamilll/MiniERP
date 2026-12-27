@@ -1,77 +1,77 @@
 # Mini ERP
 
-Lekki, samodzielny system ERP dla małej firmy działający w przeglądarce.
-**Zero zależności zewnętrznych** – wymaga wyłącznie Node.js (≥ 22.13) z wbudowanym SQLite (`node:sqlite`).
+System ERP dla małej firmy w przeglądarce: sprzedaż, zakupy, magazyn, finanse i zadania, bez zewnętrznych zależności.
 
 ## Funkcje
 
-- **Sprzedaż i zakupy:** kontrahenci (walidacja NIP + pobieranie z białej listy VAT MF), oferty (`OF`), zamówienia (`ZAM`), faktury VAT (`FV`), korekty (`KOR`), płatności częściowe, faktury cykliczne, wezwania do zapłaty.
-- **Magazyn:** towary i usługi, stany minimalne, ruchy magazynowe, przyjęcia dostaw (`PZ`), inwentaryzacja (`INW`).
-- **Finanse i raporty:** kasa (`KP`/`KW`), koszty z załącznikami (PDF/obrazy), import wyciągu bankowego, pulpit KPI, wiekowanie należności, marża, rejestry VAT (CSV).
-- **Organizacja i administracja:** kalendarz terminów, tablica zadań kanban, wyszukiwarka globalna (`Ctrl+K`), role (`admin`, `manager`, `employee`), dziennik zdarzeń, automatyczne i szyfrowane kopie zapasowe.
+- **Sprzedaż i zakupy:** oferty, zamówienia, faktury VAT, korekty, faktury cykliczne, płatności częściowe, wezwania do zapłaty
+- **Kontrahenci:** kontrola NIP i dane z białej listy VAT
+- **Magazyn:** stany minimalne, ruchy, przyjęcia dostaw, inwentaryzacja
+- **Finanse:** kasa, koszty z załącznikami, import wyciągu bankowego, należności, marża, rejestry VAT
+- **Organizacja:** kalendarz, tablica zadań, wyszukiwarka (`Ctrl+K`), role, dziennik zdarzeń
 
-## Uruchomienie lokalne
+## Uruchomienie
 
-```bash
-npm start
-```
-
-Przy pierwszym starcie serwer utworzy bazę w `data/erp.db` i wypisze w konsoli login `admin` oraz losowe hasło tymczasowe (zmiana wymuszona przy pierwszym logowaniu). Aplikacja działa pod `http://localhost:3000`.
-
-Opcjonalne dane demonstracyjne (tylko na pustej bazie):
+Wymaga Node.js 22.13 lub nowszego.
 
 ```bash
-npm run demo
+npm start    # http://localhost:3000
 ```
 
-## Wdrożenie na hostingu (produkcja)
+Przy pierwszym starcie w konsoli pojawi się login `admin` i losowe hasło tymczasowe.
 
-1. Uruchom aplikację za reverse proxy z HTTPS (np. Caddy, nginx, Cloudflare) lub na platformie PaaS z trwałym wolumenem na katalog `data/`.
-2. Skonfiguruj zmienne środowiskowe (wzór w [`.env.example`](.env.example)):
+| Komenda | Opis |
+| --- | --- |
+| `npm run demo` | Dane demonstracyjne, tylko na pustej bazie |
+| `npm test` | Testy API |
+| `npm run reset-admin` | Reset hasła administratora |
+| `npm run decrypt-backup -- plik.erpbak` | Odszyfrowanie kopii zapasowej |
+
+## Konfiguracja
+
+Wzór: [`.env.example`](.env.example).
+
+| Zmienna | Domyślnie | Opis |
+| --- | --- | --- |
+| `PORT`, `HOST` | `3000`, `127.0.0.1` | Port i adres nasłuchu |
+| `COOKIE_SECURE` | `false` | `true` przy HTTPS: ciasteczko `Secure` i HSTS |
+| `TRUST_PROXY` | `false` | `true` tylko za zaufanym reverse proxy |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Dozwolone adresy aplikacji |
+| `DB_FILE` | `data/erp.db` | Plik bazy |
+| `BACKUP_DIR`, `BACKUP_KEEP` | `data/backups`, `14` | Katalog i liczba dziennych kopii (`0` wyłącza) |
+| `ATTACH_DIR` | `data/attachments` | Załączniki |
+| `SESSION_IDLE_MINUTES`, `SESSION_MAX_HOURS` | `30`, `10` | Czas trwania sesji |
+| `ADMIN_PASSWORD` | losowe | Hasło startowe administratora |
+
+## Hosting
+
+Potrzebny jest serwer z Node.js, HTTPS (Caddy, Nginx lub Cloudflare) i trwałym dyskiem na katalog `data/`.
 
 ```bash
 HOST=0.0.0.0
-PORT=3000
 COOKIE_SECURE=true
 TRUST_PROXY=true
 ALLOWED_HOSTS=erp.twojafirma.pl
 ```
 
-3. Endpoint monitoringu zdrowia aplikacji: `GET /healthz` (zwraca `200 {"ok":true}`).
-
-> [!IMPORTANT]
-> Nigdy nie wystawiaj aplikacji w publicznym internecie bez HTTPS (`COOKIE_SECURE=true`). Katalog `data/` oraz plik `.env` są w `.gitignore` – nie umieszczaj ich w repozytorium.
-
-## Konfiguracja
-
-| Zmienna | Domyślnie | Opis |
-|---|---|---|
-| `PORT` / `HOST` | `3000` / `127.0.0.1` | Port i interfejs nasłuchu (`0.0.0.0` na hostingu) |
-| `COOKIE_SECURE` | `false` | Wymaga HTTPS, włącza `Secure`, HSTS i prefiks `__Host-` |
-| `TRUST_PROXY` | `false` | Włącz tylko za zaufanym reverse proxy |
-| `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Dozwolone hosty w nagłówku `Host` (ochrona przed DNS rebinding) |
-| `DB_FILE` | `data/erp.db` | Ścieżka do bazy SQLite |
-| `BACKUP_DIR` / `BACKUP_KEEP` | `data/backups` / `14` | Katalog i liczba dziennych kopii (`0` wyłącza) |
-| `ATTACH_DIR` | `data/attachments` | Katalog załączników (poza `public/`) |
-| `SESSION_IDLE_MINUTES` / `SESSION_MAX_HOURS` | `30` / `10` | Limity czasu sesji |
-| `ADMIN_PASSWORD` | losowe | Opcjonalne hasło startowe admina (tylko przy pierwszym starcie) |
+Stan aplikacji: `GET /healthz`. Nie wystawiaj jej do internetu bez HTTPS. W Ustawieniach firmy pobierzesz kopię zaszyfrowaną AES-256 (baza i załączniki).
 
 ## Bezpieczeństwo
 
-- Hasła hashowane `scrypt` z solą, polityka siły hasła, wymuszona zmiana hasła tymczasowego, opcjonalne **2FA (TOTP + kody awaryjne)**.
-- Blokada konta po 5 nieudanych próbach, rate limiting per IP i per endpoint, zarządzanie aktywnymi sesjami.
-- Sesje w bazie jako hash SHA-256, ciasteczka `HttpOnly; SameSite=Strict` (+ `Secure` i `__Host-` przy HTTPS), ochrona CSRF + weryfikacja `Origin` / `Sec-Fetch-Site`.
-- Ścisłe CSP (`script-src 'self'`), `X-Frame-Options: DENY`, `nosniff`, HSTS, ochrona przed DNS rebinding.
-- Wyłącznie parametryzowane zapytania SQL, walidacja schematów wejściowych (brak mass-assignment), automatyczne escapowanie HTML (anty-XSS), walidacja plików po sygnaturze binarnej.
+Hasła haszowane scryptem, opcjonalne logowanie dwuetapowe z kodami awaryjnymi, blokada po 5 błędnych próbach, sesje w bazie jako skróty, ochrona CSRF i przed DNS rebinding, ścisłe CSP, zapytania parametryzowane, sprawdzanie zawartości plików.
 
-## Kopie zapasowe i awaryjny dostęp
+## Budowa
 
-- Codzienna kopia bazy zapisuje się w `data/backups/`. W panelu *Ustawienia firmy* można pobrać kopię zaszyfrowaną AES-256-GCM (`.erpbak`, baza + załączniki).
-- Odszyfrowanie kopii `.erpbak`: `npm run decrypt-backup -- plik.erpbak`
-- Reset hasła administratora (z dostępu do serwera): `npm run reset-admin`
+Node.js bez zewnętrznych bibliotek i wbudowane SQLite.
 
-## Testy
-
-```bash
-npm test
 ```
+server.js   start serwera
+src/        API i logika
+public/     interfejs
+scripts/    dane demo, kopie, reset hasła
+tests/      testy API
+```
+
+## Autor
+
+[Kamil](https://github.com/kkamilll)
