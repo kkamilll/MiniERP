@@ -45,7 +45,14 @@ Wzór: [`.env.example`](.env.example).
 
 ## Hosting
 
-Potrzebny jest serwer z Node.js, HTTPS (Caddy, Nginx lub Cloudflare) i trwałym dyskiem na katalog `data/`.
+| | Gdzie | Baza | Co trzeba zrobić |
+| --- | --- | --- | --- |
+| **Teraz** | Na komputerze | SQLite | `npm start` |
+| **Może być** | Własny serwer (VPS) | SQLite | Node.js, domena i HTTPS (Caddy) |
+| **Może być** | Render, Railway, Fly.io | SQLite | podłączyć repozytorium i płatny trwały dysk |
+| **Później** | Kilka serwerów | PostgreSQL, np. Neon lub Supabase | zmiany w kodzie zapytań do bazy |
+
+Ustawienia na serwerze:
 
 ```bash
 COOKIE_SECURE=true
