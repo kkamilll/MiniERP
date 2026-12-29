@@ -10,6 +10,7 @@ import net from 'node:net';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'minierp-test-'));
+const YEAR = new Date().getFullYear();
 const ADMIN_PW = 'Poczatkowe123';
 const NEW_PW = 'NoweKonto2026x';
 let port;
@@ -169,18 +170,18 @@ test('produkt, zamówienie, realizacja i stan magazynowy', async () => {
   productId = p.data.id;
 
   const o = await admin.post('/api/orders', {
-    contractor_id: clientId, order_date: '2026-12-01', status: 'new',
+    contractor_id: clientId, order_date: `${YEAR}-12-01`, status: 'new',
     items: [{ product_id: productId, name: 'Produkt testowy', qty: '3', unit: 'szt.', price_net: '100', vat_rate: 23 }],
   });
   assert.equal(o.status, 200);
   const order = (await admin.get(`/api/orders/${o.data.id}`)).data;
   assert.equal(order.total_net, 30000);
   assert.equal(order.total_gross, 36900);
-  assert.match(order.number, /^ZAM\/1\/2026$/);
+  assert.match(order.number, new RegExp(`^ZAM/1/${YEAR}$`));
 
   // za duża ilość przy realizacji
   const big = await admin.post('/api/orders', {
-    contractor_id: clientId, order_date: '2026-12-01',
+    contractor_id: clientId, order_date: `${YEAR}-12-01`,
     items: [{ product_id: productId, name: 'X', qty: '50', price_net: '1', vat_rate: 23 }],
   });
   const fail = await admin.post(`/api/orders/${big.data.id}/status`, { status: 'completed' });
@@ -207,10 +208,10 @@ test('produkt, zamówienie, realizacja i stan magazynowy', async () => {
   assert.equal(i.buyer.nip, '5260250274');
 
   // płatność
-  assert.equal((await admin.post(`/api/invoices/${inv.data.id}/pay`, { paid_at: '2026-12-05' })).status, 200);
+  assert.equal((await admin.post(`/api/invoices/${inv.data.id}/pay`, { paid_at: `${YEAR}-12-05` })).status, 200);
   assert.equal((await admin.put(`/api/invoices/${inv.data.id}`, {})).status, 400);
   const edit = await admin.put(`/api/invoices/${inv.data.id}`, {
-    contractor_id: clientId, issue_date: '2026-12-01', sale_date: '2026-12-01', due_date: '2026-12-15',
+    contractor_id: clientId, issue_date: `${YEAR}-12-01`, sale_date: `${YEAR}-12-01`, due_date: `${YEAR}-12-15`,
     items: [{ name: 'X', qty: 1, price_net: '1', vat_rate: 23 }],
   });
   assert.equal(edit.status, 409, 'opłaconej faktury nie można edytować');
@@ -223,7 +224,7 @@ test('raporty i pulpit', async () => {
   const d = await admin.get('/api/dashboard');
   assert.equal(d.status, 200);
   assert.ok(d.data.finance);
-  const r = await admin.get('/api/reports?from=2026-01-01&to=2026-12-31');
+  const r = await admin.get(`/api/reports?from=${YEAR}-01-01&to=${YEAR}-12-31`);
   assert.equal(r.status, 200);
   assert.ok(r.data.sales.net >= 30000);
   assert.equal((await admin.get('/api/reports?from=x&to=y')).status, 400);
@@ -285,7 +286,7 @@ test('kopia zapasowa dla administratora', async () => {
 
 /* ------------------------- Nowe funkcje ------------------------- */
 
-const D = (offset) => { const d = new Date(); d.setDate(d.getDate() + offset); return d.toISOString().slice(0, 10); };
+const D = (offset) => { const d = new Date(); d.setDate(d.getDate() + offset); return new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10); };
 
 test('płatności częściowe faktury', async () => {
   const inv = await admin.post('/api/invoices', {
@@ -437,7 +438,7 @@ test('koszty z terminem płatności, pulpit, liczniki i wyszukiwarka', async () 
   assert.ok(s.some((x) => x.type === 'contractor'));
   assert.ok(s.some((x) => x.type === 'product'));
 
-  const r = (await admin.get('/api/reports?from=2026-01-01&to=2026-12-31')).data;
+  const r = (await admin.get(`/api/reports?from=${YEAR}-01-01&to=${YEAR}-12-31`)).data;
   assert.ok(r.aging.d30 > 0);
   assert.ok(r.debtors.length >= 1);
   assert.ok(Array.isArray(r.monthly) && r.monthly.length === 12);
@@ -455,6 +456,7 @@ test('uprawnienia do nowych funkcji i kopie automatyczne', async () => {
   const prod = (await admin.get('/api/products?q=IMP-1')).data.items[0];
   assert.equal((await emp.post('/api/stock/receipt', { receipt_date: D(0), create_expense: true, items: [{ product_id: prod.id, qty: 1 }] })).status, 403);
   assert.equal((await emp.post('/api/stock/receipt', { receipt_date: D(0), items: [{ product_id: prod.id, qty: 1 }] })).status, 200, 'pracownik może przyjąć dostawę');
+  assert.equal((await emp.post('/api/stock/receipt', { receipt_date: D(0), update_prices: true, items: [{ product_id: prod.id, qty: 1, purchase_price: '1' }] })).status, 403, 'pracownik nie zmienia cen zakupu');
   const badges = (await emp.get('/api/badges')).data;
   assert.equal(badges.invoices, undefined);
 
