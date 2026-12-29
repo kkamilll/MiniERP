@@ -11,8 +11,12 @@
   "scripts": {
     "start": "node server.js",
     "demo": "node scripts/seed-demo.js",
+    "build-demo": "node scripts/build-demo.js",
     "reset-admin": "node scripts/reset-admin.js",
-    "test": "node --test tests/api.test.js",
-    "decrypt-backup": "node scripts/decrypt-backup.js"
+    "decrypt-backup": "node scripts/decrypt-backup.js",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "devDependencies": {
+    "sql.js": "1.17.0"
   }
 }

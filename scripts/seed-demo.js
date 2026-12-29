@@ -11,10 +11,11 @@ if (q.get('SELECT COUNT(*) AS n FROM contractors').n > 0) {
   process.exit(0);
 }
 
+/** NIP z poprawną sumą kontrolną, ale zaczynający się od 000 - takich numerów nie ma żadna prawdziwa firma. */
 function nip(seed) {
   const w = [6, 5, 7, 2, 3, 4, 5, 6, 7];
   for (let s = seed; ; s++) {
-    const d = String(100000000 + ((s * 7919) % 899999999)).slice(0, 9).split('').map(Number);
+    const d = `000${100000 + ((s * 7919) % 899999)}`.split('').map(Number);
     const c = w.reduce((a, x, i) => a + x * d[i], 0) % 11;
     if (c !== 10) return d.join('') + c;
   }
@@ -24,14 +25,14 @@ const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 const pick = (a) => a[rnd(0, a.length - 1)];
 
 const contractors = [
-  ['client', 'Budimex Serwis Sp. z o.o.', 'ul. Marszałkowska 12', '00-001', 'Warszawa'],
+  ['client', 'Przykład Serwis Sp. z o.o.', 'ul. Marszałkowska 12', '00-001', 'Warszawa'],
   ['client', 'Piekarnia Złoty Kłos', 'ul. Długa 5', '31-147', 'Kraków'],
-  ['client', 'TechNova S.A.', 'al. Grunwaldzka 103', '80-244', 'Gdańsk'],
+  ['client', 'Fikcja Tech S.A.', 'al. Grunwaldzka 103', '80-244', 'Gdańsk'],
   ['client', 'Hotel Pod Lipami', 'ul. Lipowa 8', '60-101', 'Poznań'],
   ['client', 'Jan Kowalski Usługi Remontowe', 'ul. Polna 21', '50-001', 'Wrocław'],
   ['both', 'Hurtownia Biurowa ABC', 'ul. Przemysłowa 44', '90-001', 'Łódź'],
-  ['supplier', 'Dostawy Express Sp. j.', 'ul. Logistyczna 2', '40-001', 'Katowice'],
-  ['supplier', 'MediaNet Telekom', 'ul. Światłowodowa 1', '20-001', 'Lublin'],
+  ['supplier', 'Dostawy Testowe Sp. j.', 'ul. Logistyczna 2', '40-001', 'Katowice'],
+  ['supplier', 'Telekom Przykładowy', 'ul. Światłowodowa 1', '20-001', 'Lublin'],
 ];
 
 const products = [
@@ -46,15 +47,14 @@ const products = [
   ['USL-TRANS', 'Transport i wniesienie', 'usł.', 9900, 0, 23, 0, 0, 1],
 ];
 
+const demoUsers = [];
 tx(() => {
   // Użytkownicy demo
-  const demoUsers = [];
   for (const [username, full_name, role] of [['kierownik', 'Anna Nowak', 'manager'], ['pracownik', 'Piotr Wiśniewski', 'employee']]) {
     if (q.get('SELECT 1 FROM users WHERE username = ?', username)) continue;
     const pw = generatePassword();
     demoUsers.push([username, pw, role, full_name]);
   }
-  globalThis.__demoUsers = demoUsers;
 
   const cIds = contractors.map(([kind, name, address, postal, city], i) => Number(q.run(
     'INSERT INTO contractors (kind, name, nip, email, phone, address, postal_code, city, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -78,7 +78,7 @@ tx(() => {
 
   // Faktury z ostatnich 6 miesięcy
   const t = today();
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 60; i++) {
     const issue = addDays(t, -rnd(0, 170));
     const cId = pick(clientIds);
     const c = q.get('SELECT * FROM contractors WHERE id = ?', cId);
@@ -193,7 +193,7 @@ tx(() => {
   }
 });
 
-for (const [username, pw, role, full_name] of globalThis.__demoUsers) {
+for (const [username, pw, role, full_name] of demoUsers) {
   q.run('INSERT INTO users (username, full_name, password_hash, role, must_change_password) VALUES (?, ?, ?, ?, 1)', username, full_name, await hashPassword(pw), role);
   console.log(`Utworzono użytkownika demo: ${username} (${role}), hasło tymczasowe: ${pw}`);
 }
