@@ -18,7 +18,7 @@ export function createCashEntry({ kind, date, amount, description, contractorId 
   return { id: Number(r.lastInsertRowid), number };
 }
 
-export const cashBalance = (until = '9999-12-31') => q.get(
+const cashBalance = (until = '9999-12-31') => q.get(
   "SELECT COALESCE(SUM(CASE WHEN kind = 'in' THEN amount ELSE -amount END),0) AS v FROM cash_entries WHERE entry_date <= ?", until).v;
 
 function range(ctx) {

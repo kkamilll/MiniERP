@@ -99,7 +99,7 @@ export async function renderDashboard(el, ctx) {
         <div class="value">${money(f.month_expenses.net)}</div><div class="hint">brutto ${money(f.month_expenses.gross)}</div></div>
       <div class="card kpi"><div class="label">${icon('chart')} Wynik netto (ten miesiąc)</div>
         <div class="value ${f.month_sales.net - f.month_expenses.net < 0 ? 'neg' : 'pos'}">${money(f.month_sales.net - f.month_expenses.net)}</div>
-        <div class="hint">sprzedaż − koszty</div></div>
+        <div class="hint">sprzedaż - koszty</div></div>
       <div class="card kpi"><div class="label">${icon('alert')} Należności</div>
         <a class="value" href="#/invoices">${money(f.unpaid.gross)}</a>
         <div class="hint">${f.unpaid.n} ${plural(f.unpaid.n, 'nieopłacona', 'nieopłacone', 'nieopłaconych')}${f.overdue.n ? html` · <span class="overdue-text">${f.overdue.n} po terminie (${money(f.overdue.gross)})</span>` : ''}</div></div>

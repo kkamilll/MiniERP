@@ -8,7 +8,7 @@ const scrypt = promisify(crypto.scrypt);
 const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 64 };
 
 export const ROLE_LEVEL = { employee: 1, manager: 2, admin: 3 };
-export const COOKIE_NAME = config.cookieSecure ? '__Host-erp_sid' : 'erp_sid';
+const COOKIE_NAME = config.cookieSecure ? '__Host-erp_sid' : 'erp_sid';
 
 /* ---------------------------- Hasła ---------------------------- */
 
@@ -63,7 +63,7 @@ export function generatePassword() {
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
-export function parseCookies(header) {
+function parseCookies(header) {
   const out = {};
   if (!header) return out;
   for (const part of header.split(';')) {
@@ -197,8 +197,10 @@ export function hit(key, max, windowMs) {
   return { ok: b.count <= max, retryAfter: Math.ceil((b.reset - now) / 1000) };
 }
 
-export function resetHits(key) {
-  buckets.delete(key);
+/** Oddaje próbę zarezerwowaną przez hit() (np. po udanym logowaniu). */
+export function releaseHit(key) {
+  const b = buckets.get(key);
+  if (b && b.count > 0) b.count--;
 }
 
 setInterval(() => {
@@ -208,9 +210,14 @@ setInterval(() => {
 
 /* --------------------------- Pozostałe -------------------------- */
 
+/**
+ * Adres klienta. Każde proxy dopisuje adres na końcu X-Forwarded-For, więc liczymy od prawej:
+ * wpisy z lewej strony może podać sam klient i nie wolno im ufać.
+ */
 export function clientIp(req) {
   if (config.trustProxy) {
-    const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    const hops = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const fwd = hops[Math.max(0, hops.length - config.trustProxy)];
     if (fwd) return fwd.slice(0, 64);
   }
   return String(req.socket.remoteAddress || '').slice(0, 64);

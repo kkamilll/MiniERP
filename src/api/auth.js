@@ -5,12 +5,12 @@ import { HttpError } from '../http.js';
 import { route } from '../router.js';
 import {
   checkLimit, checkPasswordStrength, clearSessionCookie, createSession, destroySession, destroyUserSessions,
-  DUMMY_HASH, hashPassword, hit, sessionCookie, verifyPassword,
+  DUMMY_HASH, hashPassword, hit, releaseHit, sessionCookie, verifyPassword,
 } from '../security.js';
 import { validate } from '../validate.js';
 import { generateRecoveryCodes, generateSecret, hashRecovery, otpauthUri, verifyTotp } from '../totp.js';
 
-export const publicUser = (u) => ({
+const publicUser = (u) => ({
   id: u.id ?? u.user_id,
   username: u.username,
   full_name: u.full_name,
@@ -76,28 +76,33 @@ function checkSecondFactor(user, code) {
 const GENERIC_FAIL = 'Nieprawidłowy login lub hasło. Po 5 nieudanych próbach konto jest blokowane na 15 minut.';
 
 route('POST', '/api/auth/login', async (ctx) => {
-  const ipKey = `login:${ctx.ip}`;
-  const rl = checkLimit(ipKey, config.login.maxPerIpWindow);
-  if (!rl.ok) {
-    ctx.res.setHeader('Retry-After', String(rl.retryAfter));
-    throw new HttpError(429, 'Zbyt wiele prób logowania z tego adresu. Spróbuj ponownie później.');
-  }
   const data = validate(ctx.body, {
     username: { type: 'string', required: true, max: 64, label: 'Login' },
     password: { type: 'string', required: true, max: 128, trim: false, label: 'Hasło' },
   });
 
-  const user = q.get('SELECT * FROM users WHERE username = ?', data.username);
+  // Próbę liczymy przed sprawdzeniem hasła - inaczej wiele żądań naraz ominęłoby limit
+  const ipKey = `login:${ctx.ip}`;
+  const rl = hit(ipKey, config.login.maxPerIpWindow, config.login.ipWindowMs);
+  if (!rl.ok) {
+    ctx.res.setHeader('Retry-After', String(rl.retryAfter));
+    throw new HttpError(429, 'Zbyt wiele prób logowania z tego adresu. Spróbuj ponownie później.');
+  }
+
+  const found = q.get('SELECT id, password_hash FROM users WHERE username = ?', data.username);
+  const valid = await verifyPassword(data.password, found ? found.password_hash : DUMMY_HASH);
+  // Stan konta czytamy dopiero teraz: w czasie liczenia skrótu inne żądanie mogło je zablokować
+  const user = found && q.get('SELECT * FROM users WHERE id = ?', found.id);
+  const ok = valid && user?.password_hash === found?.password_hash;
   const now = Date.now();
   const locked = !!(user?.locked_until && user.locked_until > now);
-  const ok = await verifyPassword(data.password, user ? user.password_hash : DUMMY_HASH);
 
   if (!user || !user.active || locked || !ok) {
-    hit(ipKey, config.login.maxPerIpWindow, config.login.ipWindowMs);
     if (!locked) registerFailure(ctx, user);
     ctx.audit('login_failed', 'user', user?.id ?? null, { username: data.username.slice(0, 64) });
     throw new HttpError(401, GENERIC_FAIL);
   }
+  releaseHit(ipKey);
 
   if (user.totp_enabled) {
     for (const [k, v] of pending) if (v.userId === user.id || v.exp < now) pending.delete(k);

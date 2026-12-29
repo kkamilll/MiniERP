@@ -3,6 +3,8 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { config } from './config.js';
 
+// Baza, kopie i załączniki czytelne tylko dla użytkownika, który uruchomił aplikację (Linux, macOS)
+process.umask(0o077);
 fs.mkdirSync(path.dirname(config.dbFile), { recursive: true });
 
 export const db = new DatabaseSync(config.dbFile);

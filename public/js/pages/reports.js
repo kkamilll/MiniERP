@@ -36,7 +36,7 @@ export async function renderReports(el, ctx) {
       ${ps.map(([k, label]) => html`<button class="btn btn-sm" type="button" data-preset="${k}">${label}</button>`)}
       <span class="spacer"></span>
       <label class="sr-only" for="rf">Od</label><input type="date" id="rf" value="${range.from}">
-      <span>–</span>
+      <span>-</span>
       <label class="sr-only" for="rt">Do</label><input type="date" id="rt" value="${range.to}">
       <button class="btn btn-primary btn-sm" type="button" data-apply>Pokaż</button>
     </div></div>
@@ -58,9 +58,9 @@ export async function renderReports(el, ctx) {
           <div class="card kpi"><div class="label">Sprzedaż netto</div><div class="value">${money(r.sales.net)}</div>
             <div class="hint">${r.sales.n} ${plural(r.sales.n, 'faktura', 'faktury', 'faktur')}${r.sales.corrections ? ` + ${r.sales.corrections} kor.` : ''} · brutto ${money(r.sales.gross)}</div></div>
           <div class="card kpi"><div class="label">Koszty netto</div><div class="value">${money(r.expenses.net)}</div><div class="hint">${r.expenses.n} ${plural(r.expenses.n, 'pozycja', 'pozycje', 'pozycji')} · brutto ${money(r.expenses.gross)}</div></div>
-          <div class="card kpi"><div class="label">Wynik netto</div><div class="value ${r.profit_net < 0 ? 'neg' : 'pos'}">${money(r.profit_net)}</div><div class="hint">sprzedaż − koszty · rentowność ${pct(r.profit_net, r.sales.net)}</div></div>
+          <div class="card kpi"><div class="label">Wynik netto</div><div class="value ${r.profit_net < 0 ? 'neg' : 'pos'}">${money(r.profit_net)}</div><div class="hint">sprzedaż - koszty · rentowność ${pct(r.profit_net, r.sales.net)}</div></div>
           <div class="card kpi"><div class="label">Marża na towarach</div><div class="value">${money(r.margin.value)}</div><div class="hint">${pct(r.margin.value, r.margin.net)} od sprzedaży towarów ${money(r.margin.net)} (wg aktualnych cen zakupu)</div></div>
-          <div class="card kpi"><div class="label">VAT należny − naliczony</div><div class="value">${money(r.vat_due)}</div><div class="hint">${money(r.sales.vat)} − ${money(r.expenses.vat)} (szacunek)</div></div>
+          <div class="card kpi"><div class="label">VAT należny - naliczony</div><div class="value">${money(r.vat_due)}</div><div class="hint">${money(r.sales.vat)} - ${money(r.expenses.vat)} (szacunek)</div></div>
           <div class="card kpi"><div class="label">Wpływy w okresie</div><div class="value">${money(r.received)}</div><div class="hint">z faktur okresu nieopłacone: ${money(r.sales.unpaid)}</div></div>
         </div>
 
@@ -80,8 +80,8 @@ export async function renderReports(el, ctx) {
               { label: 'Przedział', render: (x) => x[0] },
               { label: 'Kwota', cls: 'num', render: (x) => html`<span class="${x[2] && x[1] ? 'overdue-text' : ''}">${money(x[1])}</span>` },
               { label: 'Udział', cls: 'num', render: (x) => pct(x[1], agingTotal) },
-            ], [['W terminie', r.aging.current, false], ['1–30 dni po terminie', r.aging.d30, true], ['31–60 dni', r.aging.d60, true],
-              ['61–90 dni', r.aging.d90, true], ['Powyżej 90 dni', r.aging.d90plus, true]], { cards: false })}
+            ], [['W terminie', r.aging.current, false], ['1-30 dni po terminie', r.aging.d30, true], ['31-60 dni', r.aging.d60, true],
+              ['61-90 dni', r.aging.d90, true], ['Powyżej 90 dni', r.aging.d90plus, true]], { cards: false })}
             <div class="card-body"><div class="totals"><div class="k big">Razem należności</div><div class="v big">${money(agingTotal)}</div></div></div></div>
           <div class="card"><div class="card-head"><h2>Najwięksi dłużnicy</h2><span class="muted small">po terminie, stan na dziś</span></div>
             ${table([

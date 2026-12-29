@@ -171,6 +171,7 @@ route('POST', '/api/stock/receipt', (ctx) => {
     }
   });
   if (d.create_expense && !hasRole(ctx.user, 'manager')) throw new HttpError(403, 'Rejestrowanie kosztów wymaga uprawnień kierownika');
+  if (d.update_prices && !hasRole(ctx.user, 'manager')) throw new HttpError(403, 'Zmiana cen zakupu wymaga uprawnień kierownika');
   if (d.create_expense && !d.contractor_id) throw new HttpError(400, 'Aby zarejestrować koszt, wybierz dostawcę', { field: 'contractor_id' });
 
   const result = tx(() => {

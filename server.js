@@ -1,27 +1,14 @@
 import http from 'node:http';
 import { config } from './src/config.js';
 import { db, migrate, q } from './src/db.js';
-import { HttpError, sendJson } from './src/http.js';
+import { errorResponse, HttpError, sendJson } from './src/http.js';
 import { handleApi } from './src/router.js';
 import { generatePassword, hashPassword, purgeExpiredSessions, setSecurityHeaders } from './src/security.js';
 import { serveStatic } from './src/static.js';
 
-import './src/api/auth.js';
-import './src/api/contractors.js';
-import './src/api/products.js';
-import './src/api/orders.js';
-import './src/api/invoices.js';
-import './src/api/quotes.js';
-import './src/api/cash.js';
-import './src/api/attachments.js';
-import './src/api/bank.js';
-import './src/api/inventory.js';
-import { runRecurringSafe } from './src/api/recurring.js';
-import './src/api/expenses.js';
-import './src/api/tasks.js';
-import './src/api/users.js';
+import './src/api/index.js';
 import { runAutoBackup } from './src/api/admin.js';
-import './src/api/reports.js';
+import { runRecurringSafe } from './src/api/recurring.js';
 
 migrate();
 
@@ -35,26 +22,14 @@ if (q.get("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'").n === 0) {
   console.log('\n==============================================');
   console.log('  Utworzono konto administratora');
   console.log('  Login: admin');
-  console.log(`  Hasło: ${password}`);
+  // Hasła podanego przez właściciela nie wypisujemy - logi hostingu bywają widoczne dla innych
+  console.log(`  Hasło: ${process.env.ADMIN_PASSWORD ? '(ze zmiennej ADMIN_PASSWORD)' : password}`);
   console.log('  Przy pierwszym logowaniu zostaniesz poproszony o zmianę hasła.');
   console.log('==============================================\n');
 }
 
 function handleError(res, err) {
-  let status = 500;
-  let body = { error: 'Wystąpił błąd serwera' };
-  if (err instanceof HttpError) {
-    status = err.status;
-    body = { error: err.message, ...(err.extra || {}) };
-  } else if (err?.code === 'ERR_SQLITE_ERROR' && /UNIQUE constraint failed/.test(err.message)) {
-    status = 409;
-    body = { error: 'Rekord o takiej wartości już istnieje (np. powtórzony kod lub login)' };
-  } else if (err?.code === 'ERR_SQLITE_ERROR' && /FOREIGN KEY constraint failed/.test(err.message)) {
-    status = 409;
-    body = { error: 'Operacja niemożliwa - rekord jest powiązany z innymi danymi (np. fakturami lub zamówieniami)' };
-  } else {
-    console.error(new Date().toISOString(), err);
-  }
+  const { status, body } = errorResponse(err);
   if (res.headersSent) return res.destroy();
   sendJson(res, status, body);
 }
@@ -70,7 +45,8 @@ function checkHost(req) {
 const server = http.createServer(async (req, res) => {
   setSecurityHeaders(res);
   try {
-    const url = new URL(req.url || '/', 'http://localhost');
+    if (!URL.canParse(req.url, 'http://localhost')) throw new HttpError(400, 'Nieprawidłowy adres');
+    const url = new URL(req.url, 'http://localhost');
     if (url.pathname === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) {
       q.get('SELECT 1');
       res.setHeader('Cache-Control', 'no-store');

@@ -60,7 +60,6 @@ const ICONS = {
   trash: '<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
   print: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
   eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
-  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   key: '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
   moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
   sun: '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>',
@@ -90,7 +89,7 @@ export function icon(name) {
 }
 
 /* -------------------------------- API -------------------------------- */
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(status, message, data) {
     super(message);
     this.status = status;
@@ -139,7 +138,6 @@ export async function api(path, { method = 'GET', body, query } = {}) {
 const moneyFmt = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const qtyF = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 3 });
 export const money = (cents) => `${moneyFmt.format((Number(cents) || 0) / 100)} zł`;
-export const moneyPlain = (cents) => moneyFmt.format((Number(cents) || 0) / 100);
 export const moneyInput = (cents) => (cents === null || cents === undefined ? '' : (cents / 100).toFixed(2).replace('.', ','));
 export const qtyFmt = (n) => qtyF.format(Number(n) || 0);
 export const fmtDate = (s) => (s ? String(s).slice(0, 10).split('-').reverse().join('.') : '-');
@@ -459,7 +457,7 @@ export function pagination(total, page, pageSize) {
   const from = total ? (page - 1) * pageSize + 1 : 0;
   const to = Math.min(total, page * pageSize);
   return html`<div class="pagination">
-    <span>${from}–${to} z ${total}</span>
+    <span>${from}-${to} z ${total}</span>
     <div class="pages">
       <button class="btn btn-sm" data-page="${page - 1}" ${page <= 1 ? raw('disabled') : ''} aria-label="Poprzednia strona">${icon('left')}</button>
       <span>Strona ${page} / ${pages}</span>

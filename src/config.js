@@ -17,8 +17,8 @@ export const config = {
   publicDir: path.join(ROOT, 'public'),
   // Ustaw COOKIE_SECURE=true, gdy aplikacja działa za HTTPS (zalecane w produkcji).
   cookieSecure: env.COOKIE_SECURE === 'true',
-  // Ustaw TRUST_PROXY=true tylko, gdy aplikacja stoi za zaufanym reverse proxy (nginx, Caddy).
-  trustProxy: env.TRUST_PROXY === 'true',
+  // Liczba zaufanych reverse proxy przed aplikacją (true = 1). Ustaw tylko, gdy proxy naprawdę tam stoi.
+  trustProxy: env.TRUST_PROXY === 'true' ? 1 : int(env.TRUST_PROXY, 0),
   sessionIdleMinutes: int(env.SESSION_IDLE_MINUTES, 30),
   sessionMaxHours: int(env.SESSION_MAX_HOURS, 10),
   maxBodyBytes: 1024 * 1024,

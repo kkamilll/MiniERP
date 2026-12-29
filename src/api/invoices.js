@@ -32,7 +32,7 @@ const sellerSnapshot = () => {
 };
 
 /**
- * Zapisuje pozycje faktury. Dla korekty: pozycje „przed” z ujemną ilością i pozycje „po” –
+ * Zapisuje pozycje faktury. Dla korekty: pozycje „przed” z ujemną ilością i pozycje „po” -
  * suma wszystkich linii daje różnicę, dzięki czemu raporty i zestawienia VAT liczą się same.
  */
 function saveItems(invoiceId, items, before = null) {

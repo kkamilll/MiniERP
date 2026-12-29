@@ -31,7 +31,7 @@ function sniff(buf) {
 function safeName(raw, ext) {
   let name = '';
   try { name = decodeURIComponent(String(raw || '')); } catch { name = ''; }
-  name = name.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, '_').replace(/^\.+/, '').trim().slice(0, 150);
+  name = name.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, '_').replace(/^\.+/, '').trim().slice(0, 150).toWellFormed();
   if (!name) name = `plik.${ext}`;
   if (!name.toLowerCase().endsWith(`.${ext}`) && !(ext === 'jpg' && /\.jpe?g$/i.test(name))) name += `.${ext}`;
   return name;

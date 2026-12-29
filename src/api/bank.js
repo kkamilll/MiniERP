@@ -136,5 +136,3 @@ route('POST', '/api/bank/apply', (ctx) => {
   ctx.audit('bank_import', 'system', null, res);
   return res;
 }, { min: 'manager' });
-
-export const _test = { parseDate, parseAmount, numberRegex };

@@ -6,6 +6,19 @@ export class HttpError extends Error {
   }
 }
 
+/** Zamienia wyjątek na odpowiedź API. Szczegóły nieoczekiwanych błędów trafiają tylko do logu serwera. */
+export function errorResponse(err) {
+  if (err instanceof HttpError) return { status: err.status, body: { error: err.message, ...(err.extra || {}) } };
+  if (err?.code === 'ERR_SQLITE_ERROR' && /UNIQUE constraint failed/.test(err.message)) {
+    return { status: 409, body: { error: 'Rekord o takiej wartości już istnieje (np. powtórzony kod lub login)' } };
+  }
+  if (err?.code === 'ERR_SQLITE_ERROR' && /FOREIGN KEY constraint failed/.test(err.message)) {
+    return { status: 409, body: { error: 'Operacja niemożliwa - rekord jest powiązany z innymi danymi (np. fakturami lub zamówieniami)' } };
+  }
+  console.error(new Date().toISOString(), err);
+  return { status: 500, body: { error: 'Wystąpił błąd serwera' } };
+}
+
 export function sendJson(res, status, data, headers = {}) {
   const body = JSON.stringify(data);
   res.writeHead(status, {
