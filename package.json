@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Mini ERP do zarządzania małą firmą: kontrahenci, magazyn, zamówienia, faktury, koszty, zadania, raporty.",
   "type": "module",
+  "license": "MIT",
   "private": true,
   "main": "server.js",
   "engines": {
