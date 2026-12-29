@@ -7,15 +7,15 @@ async function editExpense(existing = null) {
   return modal({
     title: existing ? 'Edycja kosztu' : 'Nowy koszt',
     body: html`${formGrid([
-      { name: 'description', label: 'Opis', required: true, max: 300, full: true, placeholder: 'np. Abonament internetowy – grudzień' },
+      { name: 'description', label: 'Opis', required: true, max: 300, full: true, placeholder: 'np. Abonament internetowy - grudzień' },
       { name: 'expense_date', label: 'Data', type: 'date', required: true },
       { name: 'category', label: 'Kategoria', required: true, max: 60, list: 'expense-cats' },
       { name: 'amount_net', label: 'Kwota netto (zł)', type: 'money', required: true },
       { name: 'vat_rate', label: 'VAT', type: 'select', options: VAT_OPTIONS },
-      { name: 'contractor_id', label: 'Dostawca', type: 'select', options: [['', '— brak —'], ...suppliers.map((c) => [c.id, c.name])] },
+      { name: 'contractor_id', label: 'Dostawca', type: 'select', options: [['', '- brak -'], ...suppliers.map((c) => [c.id, c.name])] },
       { name: 'document_no', label: 'Nr dokumentu', max: 60, placeholder: 'np. FV/123/2026' },
       { name: 'paid', label: 'Opłacone', type: 'checkbox' },
-      { name: 'due_date', label: 'Termin płatności', type: 'date', hint: 'Dla nieopłaconych – przypomni o zobowiązaniu' },
+      { name: 'due_date', label: 'Termin płatności', type: 'date', hint: 'Dla nieopłaconych - przypomni o zobowiązaniu' },
     ], existing || { expense_date: todayStr(), vat_rate: 23, paid: 1 })}
     <datalist id="expense-cats">${categories.map((c) => html`<option value="${c}">`)}</datalist>
     <p class="muted small" data-gross></p>`,
@@ -63,7 +63,7 @@ export function renderExpenses(el) {
       { label: 'Data', sort: 'expense_date', render: (r) => fmtDate(r.expense_date) },
       { label: 'Opis', render: (r) => html`<span class="strong">${r.description}</span>${r.document_no ? html`<div class="muted small">${r.document_no}</div>` : ''}` },
       { label: 'Kategoria', sort: 'category', render: (r) => r.category },
-      { label: 'Dostawca', render: (r) => r.contractor_name || '—' },
+      { label: 'Dostawca', render: (r) => r.contractor_name || '-' },
       { label: 'Netto', cls: 'num', render: (r) => money(r.amount_net) },
       { label: 'VAT', cls: 'num', render: (r) => vatLabel(r.vat_rate) },
       { label: 'Brutto', cls: 'num', sort: 'amount_gross', render: (r) => html`<span class="strong">${money(r.amount_gross)}</span>` },
@@ -80,7 +80,7 @@ export function renderExpenses(el) {
             ${formGrid([{ name: 'cash', label: 'Zapłacono gotówką z kasy (utwórz dokument KW)', type: 'checkbox', full: true }])}`,
           onSubmit: (form, d) => api(`/api/expenses/${row.id}/pay`, { method: 'POST', body: { paid: true, cash: d.cash } }),
         });
-        if (r) { toast(r.cash ? `Opłacone – utworzono ${r.cash}` : 'Oznaczono jako opłacone'); list.reload(); }
+        if (r) { toast(r.cash ? `Opłacone - utworzono ${r.cash}` : 'Oznaczono jako opłacone'); list.reload(); }
       }
       else if (action === 'delete') {
         if (!(await confirmDialog(`Usunąć koszt „${row.description}”?`, { danger: true, confirmLabel: 'Usuń' }))) return;

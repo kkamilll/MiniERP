@@ -39,7 +39,7 @@ export async function renderCash(el) {
       { label: 'Numer', sort: 'number', render: (r) => html`<a href="#/cash/${r.id}" class="strong">${r.number}</a>` },
       { label: 'Data', sort: 'entry_date', render: (r) => fmtDate(r.entry_date) },
       { label: 'Tytuł', render: (r) => html`${r.description}${r.invoice_id ? html` <a href="#/invoices/${r.invoice_id}" title="Faktura">${icon('file')}</a>` : ''}` },
-      { label: 'Kontrahent', render: (r) => r.contractor_name || '—' },
+      { label: 'Kontrahent', render: (r) => r.contractor_name || '-' },
       { label: 'Przychód', cls: 'num', sort: 'amount', render: (r) => (r.kind === 'in' ? html`<span class="strong">${money(r.amount)}</span>` : '') },
       { label: 'Rozchód', cls: 'num', render: (r) => (r.kind === 'out' ? html`<span class="strong neg-text">${money(r.amount)}</span>` : '') },
       ...(can('admin') ? [{ label: '', cls: 'actions', render: (r) => (!r.payment_id && !r.expense_id
@@ -75,7 +75,7 @@ export async function renderCash(el) {
         { name: 'entry_date', label: 'Data', type: 'date', required: true },
         { name: 'amount', label: 'Kwota (zł)', type: 'money', required: true },
         { name: 'description', label: 'Tytuł', required: true, max: 200, full: true, placeholder: kind === 'in' ? 'np. Wpłata z banku do kasy' : 'np. Zakup materiałów biurowych' },
-        { name: 'contractor_id', label: 'Kontrahent (opcjonalnie)', type: 'select', full: true, options: [['', '—'], ...contractors.map((c) => [c.id, c.name])] },
+        { name: 'contractor_id', label: 'Kontrahent (opcjonalnie)', type: 'select', full: true, options: [['', '-'], ...contractors.map((c) => [c.id, c.name])] },
       ], { entry_date: todayStr() })}</div>`,
       submitLabel: 'Zapisz dokument',
       onSubmit: (form, d) => api('/api/cash', { method: 'POST', body: { ...d, kind } }),
@@ -98,7 +98,7 @@ export async function renderCashDoc(el, ctx) {
     </div>
     <div class="doc-scroll"><article class="doc doc-narrow">
       <div class="doc-head">
-        <div><h1>${isIn ? 'KP – Kasa przyjmie' : 'KW – Kasa wypłaci'}</h1><div class="strong">nr ${e.number}</div></div>
+        <div><h1>${isIn ? 'KP - Kasa przyjmie' : 'KW - Kasa wypłaci'}</h1><div class="strong">nr ${e.number}</div></div>
         <div class="doc-meta"><div>Data: <strong>${fmtDate(e.entry_date)}</strong></div></div>
       </div>
       <div class="parties">

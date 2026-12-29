@@ -7,7 +7,7 @@ import { generatePassword, hashPassword } from '../src/security.js';
 migrate();
 
 if (q.get('SELECT COUNT(*) AS n FROM contractors').n > 0) {
-  console.log('Baza zawiera już dane – pomijam wypełnianie danymi demo.');
+  console.log('Baza zawiera już dane - pomijam wypełnianie danymi demo.');
   process.exit(0);
 }
 
@@ -165,11 +165,11 @@ tx(() => {
       qid, it.product_id, it.name, it.unit, it.qty, it.price_net, it.vat_rate, pos));
   }
 
-  // Faktura cykliczna (abonament serwisowy) – pierwsza wystawi się automatycznie
+  // Faktura cykliczna (abonament serwisowy) - pierwsza wystawi się automatycznie
   q.run(
     `INSERT INTO recurring_invoices (name, contractor_id, interval_months, next_date, anchor_day, payment_days, notes, items)
      VALUES (?, ?, 1, ?, ?, 14, ?, ?)`,
-    'Abonament serwisowy – Hotel Pod Lipami', cIds[3], addDays(t, 5), Number(addDays(t, 5).slice(8, 10)), 'Okres rozliczeniowy: {nazwa_miesiaca} {rok}',
+    'Abonament serwisowy - Hotel Pod Lipami', cIds[3], addDays(t, 5), Number(addDays(t, 5).slice(8, 10)), 'Okres rozliczeniowy: {nazwa_miesiaca} {rok}',
     JSON.stringify([{ product_id: pIds[7], name: 'Abonament serwisowy {miesiac}', unit: 'mies.', qty: 1, price_net: 60000, vat_rate: 23 }]),
   );
 
@@ -179,7 +179,7 @@ tx(() => {
     `${kind === 'in' ? 'KP' : 'KW'}/${nextCounter(`cash-${kind}:${year}`)}/${year}`, kind, date, amount, desc);
   cash('in', addDays(t, -20), 200000, 'Wpłata z banku do kasy');
   cash('out', addDays(t, -12), 8650, 'Zakup artykułów spożywczych do biura');
-  cash('in', addDays(t, -6), 45000, 'Sprzedaż detaliczna – gotówka');
+  cash('in', addDays(t, -6), 45000, 'Sprzedaż detaliczna - gotówka');
   cash('out', addDays(t, -2), 12000, 'Opłata pocztowa i kurier');
 
   // Zadania

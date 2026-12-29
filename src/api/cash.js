@@ -79,10 +79,10 @@ route('POST', '/api/cash', (ctx) => {
   }
   const res = tx(() => {
     if (d.kind === 'out') {
-      // Stan na dzień dokumentu i stan bieżący – kasa nigdy nie może zejść poniżej zera
+      // Stan na dzień dokumentu i stan bieżący - kasa nigdy nie może zejść poniżej zera
       const available = Math.min(cashBalance(d.entry_date), cashBalance());
       if (available - d.amount < 0) {
-        throw new HttpError(409, `W kasie brakuje środków – stan na ${d.entry_date.split('-').reverse().join('.')}: ${(available / 100).toFixed(2).replace('.', ',')} zł`, { field: 'amount' });
+        throw new HttpError(409, `W kasie brakuje środków - stan na ${d.entry_date.split('-').reverse().join('.')}: ${(available / 100).toFixed(2).replace('.', ',')} zł`, { field: 'amount' });
       }
     }
     const r = createCashEntry({ kind: d.kind, date: d.entry_date, amount: d.amount, description: d.description, contractorId: d.contractor_id, userId: ctx.user.id });
@@ -97,8 +97,8 @@ route('DELETE', '/api/cash/:id', (ctx) => {
   tx(() => {
     const e = q.get('SELECT * FROM cash_entries WHERE id = ?', id);
     if (!e) throw new HttpError(404, 'Nie znaleziono dokumentu kasowego');
-    if (e.payment_id) throw new HttpError(409, 'Dokument powstał z wpłaty do faktury – usuń wpłatę na fakturze');
-    if (e.expense_id) throw new HttpError(409, 'Dokument powstał z zapłaty kosztu – oznacz koszt jako nieopłacony');
+    if (e.payment_id) throw new HttpError(409, 'Dokument powstał z wpłaty do faktury - usuń wpłatę na fakturze');
+    if (e.expense_id) throw new HttpError(409, 'Dokument powstał z zapłaty kosztu - oznacz koszt jako nieopłacony');
     if (e.kind === 'in' && cashBalance() - e.amount < 0) throw new HttpError(409, 'Usunięcie tego KP spowodowałoby ujemny stan kasy');
     q.run('DELETE FROM cash_entries WHERE id = ?', id);
     ctx.audit('delete', 'cash', id, { number: e.number, amount: e.amount });

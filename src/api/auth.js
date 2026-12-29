@@ -184,7 +184,7 @@ route('POST', '/api/auth/2fa/setup', async (ctx) => {
   if (user.totp_enabled) throw new HttpError(409, 'Logowanie dwuetapowe jest już włączone');
   const secret = generateSecret();
   q.run('UPDATE users SET totp_pending = ? WHERE id = ?', secret, user.id);
-  return { secret, uri: otpauthUri(secret, user.username, getSettings().company_name ? `Mini ERP – ${getSettings().company_name}`.slice(0, 60) : 'Mini ERP') };
+  return { secret, uri: otpauthUri(secret, user.username, getSettings().company_name ? `Mini ERP - ${getSettings().company_name}`.slice(0, 60) : 'Mini ERP') };
 });
 
 route('POST', '/api/auth/2fa/enable', (ctx) => {
@@ -195,7 +195,7 @@ route('POST', '/api/auth/2fa/enable', (ctx) => {
   if (user.totp_enabled) throw new HttpError(409, 'Logowanie dwuetapowe jest już włączone');
   if (!user.totp_pending) throw new HttpError(409, 'Najpierw rozpocznij konfigurację');
   const step = verifyTotp(user.totp_pending, d.code.replace(/\s/g, ''), 0);
-  if (step === null) throw new HttpError(400, 'Nieprawidłowy kod – przepisz 6 cyfr z aplikacji (sprawdź też zegar w telefonie)', { field: 'code' });
+  if (step === null) throw new HttpError(400, 'Nieprawidłowy kod - przepisz 6 cyfr z aplikacji (sprawdź też zegar w telefonie)', { field: 'code' });
   const codes = generateRecoveryCodes();
   q.run('UPDATE users SET totp_secret = totp_pending, totp_pending = NULL, totp_enabled = 1, totp_last_step = ?, recovery_codes = ? WHERE id = ?',
     step, JSON.stringify(codes.map(hashRecovery)), user.id);

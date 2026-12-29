@@ -11,7 +11,7 @@ export function renderQuotes(el) {
   listPage(el, {
     key: 'quotes',
     title: 'Oferty',
-    subtitle: 'Oferty handlowe dla klientów – przyjętą ofertę zamienisz jednym kliknięciem w zamówienie',
+    subtitle: 'Oferty handlowe dla klientów - przyjętą ofertę zamienisz jednym kliknięciem w zamówienie',
     endpoint: '/api/quotes',
     searchPlaceholder: 'Szukaj po numerze, kliencie…',
     actions: html`<a class="btn btn-primary" href="#/quotes/new">${icon('plus')} Nowa oferta</a>`,
@@ -25,7 +25,7 @@ export function renderQuotes(el) {
       { label: 'Data', sort: 'quote_date', render: (r) => fmtDate(r.quote_date) },
       { label: 'Ważna do', sort: 'valid_until', render: (r) => fmtDate(r.valid_until) },
       { label: 'Status', render: (r) => quoteBadge(r) },
-      { label: 'Zamówienie', render: (r) => (r.order_id ? html`<a href="#/orders/${r.order_id}" title="Zobacz zamówienie">${icon('cart')}</a>` : '—') },
+      { label: 'Zamówienie', render: (r) => (r.order_id ? html`<a href="#/orders/${r.order_id}" title="Zobacz zamówienie">${icon('cart')}</a>` : '-') },
       { label: 'Brutto', cls: 'num', sort: 'total_gross', render: (r) => html`<span class="strong">${money(r.total_gross)}</span>` },
     ],
     onRowClick: (r) => (location.hash = `#/quotes/${r.id}`),
@@ -127,7 +127,7 @@ export async function renderQuote(el, ctx) {
         ${qt.status === 'draft' ? html`<button class="btn" type="button" data-status="sent">${icon('mail')} Oznacz jako wysłaną</button>` : ''}
         ${!accepted && qt.status !== 'rejected' ? html`<button class="btn" type="button" data-status="rejected">Odrzucona</button>` : ''}
         ${qt.status === 'rejected' ? html`<button class="btn" type="button" data-status="sent">Przywróć</button>` : ''}
-        ${!accepted && qt.status !== 'rejected' ? html`<button class="btn btn-success" type="button" data-order>${icon('cart')} Przyjęta – utwórz zamówienie</button>` : ''}
+        ${!accepted && qt.status !== 'rejected' ? html`<button class="btn btn-success" type="button" data-order>${icon('cart')} Przyjęta - utwórz zamówienie</button>` : ''}
       </div>
     </div>
     ${qt.expired ? html`<div class="alert alert-warning no-print">Termin ważności oferty minął ${fmtDate(qt.valid_until)}. Możesz ją edytować i przedłużyć ważność.</div>` : ''}

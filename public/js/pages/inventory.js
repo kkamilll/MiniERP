@@ -12,11 +12,11 @@ export function renderInventories(el) {
     columns: [
       { label: 'Numer', render: (r) => html`<a href="#/stock/inventory/${r.id}" class="strong">${r.number}</a>` },
       { label: 'Data spisu', render: (r) => fmtDate(r.inv_date) },
-      { label: 'Uwagi', render: (r) => r.note || '—' },
+      { label: 'Uwagi', render: (r) => r.note || '-' },
       { label: 'Policzono', cls: 'num', render: (r) => r.counted },
       { label: 'Różnice', cls: 'num', render: (r) => r.changed },
       { label: 'Wartość różnic', cls: 'num', render: (r) => html`<strong class="${r.diff_value < 0 ? 'neg-text' : ''}">${money(r.diff_value)}</strong>` },
-      { label: 'Wykonał(a)', render: (r) => r.user_name || '—' },
+      { label: 'Wykonał(a)', render: (r) => r.user_name || '-' },
     ],
     onRowClick: (r) => (location.hash = `#/stock/inventory/${r.id}`),
     empty: 'Nie przeprowadzono jeszcze inwentaryzacji',
@@ -38,14 +38,14 @@ export async function renderInventoryForm(el, ctx) {
         <button class="btn btn-primary" type="button" data-save>${icon('check')} Zatwierdź inwentaryzację</button>
       </div>
     </div>
-    <h1 class="print-only">Arkusz spisu z natury – ${fmtDate(todayStr())}</h1>
+    <h1 class="print-only">Arkusz spisu z natury - ${fmtDate(todayStr())}</h1>
     <div class="card">
       <div class="toolbar no-print">
         <div class="search">${icon('search')}<input type="search" data-filter placeholder="Szukaj produktu…" aria-label="Szukaj produktu" maxlength="100"></div>
         <label class="field-inline">Data spisu <input type="date" data-date value="${todayStr()}"></label>
         <input data-note placeholder="Uwagi (np. spis roczny)" maxlength="300" aria-label="Uwagi">
         <span class="spacer"></span>
-        <button class="btn btn-sm" type="button" data-fill title="Wpisz wszędzie ilość z systemu – potem popraw tylko różnice">Wpisz stany z systemu</button>
+        <button class="btn btn-sm" type="button" data-fill title="Wpisz wszędzie ilość z systemu - potem popraw tylko różnice">Wpisz stany z systemu</button>
       </div>
       <div class="table-wrap"><table class="table inv-table">
         <thead><tr><th>Kod</th><th>Produkt</th><th class="num">Stan w systemie</th><th class="num">Policzono</th><th class="num">Różnica</th><th class="num no-print">Wartość różnicy</th></tr></thead>
@@ -97,7 +97,7 @@ export async function renderInventoryForm(el, ctx) {
 
   el.addEventListener('input', (e) => { if (e.target.matches('[data-count]')) update(e.target); });
   el.addEventListener('keydown', (e) => {
-    // Enter przechodzi do następnego pola – szybkie wpisywanie z arkusza
+    // Enter przechodzi do następnego pola - szybkie wpisywanie z arkusza
     if (e.key === 'Enter' && e.target.matches('[data-count]')) {
       e.preventDefault();
       const all = [...el.querySelectorAll('tr:not(.hidden) [data-count]')];
@@ -143,7 +143,7 @@ export async function renderInventory(el, ctx) {
   mount(el, html`
     <div class="page-head">
       <div><h1>Inwentaryzacja ${v.number}</h1>
-        <div class="sub">Spis z ${fmtDate(v.inv_date)} · zatwierdził(a) ${v.user_name || '—'} ${fmtDateTime(v.created_at)}${v.note ? ` · ${v.note}` : ''}</div></div>
+        <div class="sub">Spis z ${fmtDate(v.inv_date)} · zatwierdził(a) ${v.user_name || '-'} ${fmtDateTime(v.created_at)}${v.note ? ` · ${v.note}` : ''}</div></div>
       <div class="actions"><a class="btn" href="#/stock/inventory">← Lista</a>
         <button class="btn" type="button" data-print>${icon('print')} Drukuj protokół</button></div>
     </div>
@@ -160,7 +160,7 @@ export async function renderInventory(el, ctx) {
         { label: 'Policzono', cls: 'num', render: (i) => `${qtyFmt(i.counted)} ${i.unit}` },
         { label: 'Różnica', cls: 'num', render: (i) => html`<strong class="${i.diff < 0 ? 'neg-text' : ''}">${i.diff > 0 ? '+' : ''}${qtyFmt(i.diff)}</strong>` },
         { label: 'Wartość', cls: 'num', render: (i) => money(Math.round(i.diff * i.purchase_price)) },
-      ], v.items, { empty: 'Brak różnic – stany zgodne z systemem' })}
+      ], v.items, { empty: 'Brak różnic - stany zgodne z systemem' })}
     </div>
     <div class="signs print-only"><div>Spisujący</div><div>Zatwierdzający</div></div>`);
   $('[data-print]', el).addEventListener('click', () => window.print());

@@ -46,7 +46,7 @@ async function stockMove(p) {
     size: 'sm',
     body: html`<p class="muted">Aktualny stan: <strong>${qtyFmt(p.stock)} ${p.unit}</strong></p>
       ${formGrid([
-        { name: 'kind', label: 'Rodzaj operacji', type: 'select', full: true, options: [['in', 'Przyjęcie (+)'], ['out', 'Wydanie (−)'], ['adjust', 'Inwentaryzacja – ustaw stan']] },
+        { name: 'kind', label: 'Rodzaj operacji', type: 'select', full: true, options: [['in', 'Przyjęcie (+)'], ['out', 'Wydanie (−)'], ['adjust', 'Inwentaryzacja - ustaw stan']] },
         { name: 'qty', label: 'Ilość', type: 'qty', required: true, full: true },
         { name: 'note', label: 'Uwagi (np. nr dokumentu PZ/WZ)', max: 200, full: true },
       ], {})}`,
@@ -80,8 +80,8 @@ export function renderProducts(el) {
       { label: 'Nazwa', sort: 'name', render: (r) => html`<a href="#/products/${r.id}" class="strong">${r.name}</a>${r.is_service ? html` ${badge('usługa')}` : ''}${!r.active ? html` ${badge('nieaktywny')}` : ''}` },
       { label: 'Cena netto', cls: 'num', sort: 'price_net', render: (r) => money(r.price_net) },
       { label: 'VAT', cls: 'num', render: (r) => vatLabel(r.vat_rate) },
-      { label: 'Stan', cls: 'num', sort: 'stock', render: (r) => (r.is_service ? '—' : html`<span class="${r.low_stock ? 'overdue-text' : 'strong'}">${qtyFmt(r.stock)} ${r.unit}</span>`) },
-      { label: 'Wartość (zakup)', cls: 'num', render: (r) => (r.is_service ? '—' : money(Math.round(r.stock * r.purchase_price))) },
+      { label: 'Stan', cls: 'num', sort: 'stock', render: (r) => (r.is_service ? '-' : html`<span class="${r.low_stock ? 'overdue-text' : 'strong'}">${qtyFmt(r.stock)} ${r.unit}</span>`) },
+      { label: 'Wartość (zakup)', cls: 'num', render: (r) => (r.is_service ? '-' : money(Math.round(r.stock * r.purchase_price))) },
       { label: '', cls: 'actions', render: (r) => html`${!r.is_service ? actionBtn('move', 'layers', 'Ruch magazynowy') : ''}${manager ? html`${actionBtn('edit', 'edit', 'Edytuj')}${actionBtn('delete', 'trash', 'Usuń', 'danger')}` : ''}` },
     ],
     onRowClick: (r) => (location.hash = `#/products/${r.id}`),
@@ -144,8 +144,8 @@ export function renderMovements(el, ctx) {
       { label: 'Rodzaj', render: (r) => badge(LABELS.movement[r.kind], { in: 'success', out: 'warning', adjust: 'info' }[r.kind]) },
       { label: 'Ilość', cls: 'num', render: (r) => html`<span class="strong">${r.qty > 0 && r.kind !== 'out' ? '+' : r.kind === 'out' ? '−' : ''}${qtyFmt(Math.abs(r.qty))} ${r.unit}</span>` },
       { label: 'Stan po', cls: 'num', render: (r) => `${qtyFmt(r.stock_after)} ${r.unit}` },
-      { label: 'Dokument / uwagi', render: (r) => [r.ref, r.note].filter(Boolean).join(' · ') || '—' },
-      { label: 'Użytkownik', render: (r) => r.user_name || '—' },
+      { label: 'Dokument / uwagi', render: (r) => [r.ref, r.note].filter(Boolean).join(' · ') || '-' },
+      { label: 'Użytkownik', render: (r) => r.user_name || '-' },
     ],
     csv: {
       filename: 'ruchy-magazynowe.csv',
@@ -186,7 +186,7 @@ export async function renderProduct(el, ctx) {
       <div class="card kpi"><div class="label">Wartość zapasu (zakup)</div><div class="value">${money(Math.round(p.stock * p.purchase_price))}</div></div>` : ''}
       <div class="card kpi"><div class="label">Cena sprzedaży netto</div><div class="value">${money(p.price_net)}</div>
         <div class="hint">${margin !== null ? `marża ${margin.toFixed(1).replace('.', ',')}% (zakup ${money(p.purchase_price)})` : 'brak ceny zakupu'}</div></div>
-      <div class="card kpi"><div class="label">Sprzedaż – 12 miesięcy</div><div class="value">${money(p.sales.net)}</div>
+      <div class="card kpi"><div class="label">Sprzedaż - 12 miesięcy</div><div class="value">${money(p.sales.net)}</div>
         <div class="hint">${qtyFmt(p.sales.qty)} ${p.unit} · ${p.sales.clients} klient(ów)</div></div>
     </div>
     <div class="grid grid-2">
@@ -204,7 +204,7 @@ export async function renderProduct(el, ctx) {
           <dt>Cena netto / brutto</dt><dd>${money(p.price_net)} / ${money(p.price_net + (p.vat_rate > 0 ? Math.round((p.price_net * p.vat_rate) / 100) : 0))}</dd>
           <dt>Cena zakupu</dt><dd>${money(p.purchase_price)}</dd>
           <dt>Dodano</dt><dd>${fmtDate(p.created_at)}</dd>
-          <dt>Opis</dt><dd>${p.description || '—'}</dd>
+          <dt>Opis</dt><dd>${p.description || '-'}</dd>
         </dl></div></div>
     </div>
     ${!p.is_service ? html`<div class="card mt"><div class="card-head"><h2>Ostatnie ruchy magazynowe</h2><a class="small" href="#/stock?product=${p.id}">Wszystkie →</a></div>
@@ -213,8 +213,8 @@ export async function renderProduct(el, ctx) {
         { label: 'Rodzaj', render: (m) => badge(LABELS.movement[m.kind], { in: 'success', out: 'warning', adjust: 'info' }[m.kind]) },
         { label: 'Ilość', cls: 'num', render: (m) => html`<strong>${m.kind === 'out' ? '−' : m.qty > 0 ? '+' : ''}${qtyFmt(Math.abs(m.qty))}</strong>` },
         { label: 'Stan po', cls: 'num', render: (m) => qtyFmt(m.stock_after) },
-        { label: 'Dokument / uwagi', render: (m) => [m.ref, m.note].filter(Boolean).join(' · ') || '—' },
-        { label: 'Użytkownik', render: (m) => m.user_name || '—' },
+        { label: 'Dokument / uwagi', render: (m) => [m.ref, m.note].filter(Boolean).join(' · ') || '-' },
+        { label: 'Użytkownik', render: (m) => m.user_name || '-' },
       ], p.movements, { empty: 'Brak ruchów' })}</div>` : ''}`);
 
   // Szerokości słupków przez CSSOM (CSP nie pozwala na atrybuty style)
@@ -235,12 +235,12 @@ export async function renderReceipt(el, ctx) {
 
   const rowHtml = (it = {}) => html`<tr>
     <td class="c-product" data-label="Produkt"><select data-f="product_id" aria-label="Produkt" required>
-      <option value="">— wybierz towar —</option>
+      <option value="">- wybierz towar -</option>
       ${goods.map((p) => html`<option value="${p.id}" ${String(p.id) === String(it.product_id ?? '') ? raw('selected') : ''}>${p.name} (${p.sku})</option>`)}</select></td>
     <td class="c-qty" data-label="Ilość"><input data-f="qty" inputmode="decimal" aria-label="Ilość" value="${it.qty ?? ''}" placeholder="0"></td>
-    <td class="c-unit" data-label="J.m." data-unit>—</td>
+    <td class="c-unit" data-label="J.m." data-unit>-</td>
     <td class="c-price" data-label="Cena zakupu netto"><input data-f="purchase_price" inputmode="decimal" aria-label="Cena zakupu netto" placeholder="0,00"></td>
-    <td class="c-total" data-label="Wartość netto" data-total>—</td>
+    <td class="c-total" data-label="Wartość netto" data-total>-</td>
     <td class="c-del"><button type="button" class="icon-btn danger" data-remove aria-label="Usuń pozycję">${icon('trash')}</button></td>
   </tr>`;
 
@@ -255,7 +255,7 @@ export async function renderReceipt(el, ctx) {
         <div class="card"><div class="card-body"><div class="form-grid cols-3">
           ${fields([
             { name: 'receipt_date', label: 'Data przyjęcia', type: 'date', required: true },
-            { name: 'contractor_id', label: 'Dostawca', type: 'select', options: [['', '— brak —'], ...suppliers.map((c) => [c.id, c.name])] },
+            { name: 'contractor_id', label: 'Dostawca', type: 'select', options: [['', '- brak -'], ...suppliers.map((c) => [c.id, c.name])] },
             { name: 'document_no', label: 'Nr dokumentu dostawcy (WZ / faktura)', max: 60 },
             { name: 'note', label: 'Uwagi', max: 200, full: true },
             { name: 'update_prices', label: 'Zaktualizuj ceny zakupu w kartotece', type: 'checkbox', full: true },
@@ -285,7 +285,7 @@ export async function renderReceipt(el, ctx) {
       const qty = parseNum($('[data-f="qty"]', tr).value);
       const price = Math.round(parseNum($('[data-f="purchase_price"]', tr).value) * 100);
       const v = Math.round(qty * price);
-      $('[data-unit]', tr).textContent = p ? p.unit : '—';
+      $('[data-unit]', tr).textContent = p ? p.unit : '-';
       $('[data-total]', tr).textContent = money(v);
       sum += v;
     });

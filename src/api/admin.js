@@ -84,7 +84,7 @@ route('GET', '/api/admin/backup', (ctx) => {
   stream.pipe(ctx.res);
 }, { min: 'admin', raw: true });
 
-/** Kopia zaszyfrowana hasłem (baza + załączniki) – bezpieczna do trzymania na pendrivie lub w chmurze. */
+/** Kopia zaszyfrowana hasłem (baza + załączniki) - bezpieczna do trzymania na pendrivie lub w chmurze. */
 route('POST', '/api/admin/backup/encrypted', (ctx) => {
   const password = typeof ctx.body.password === 'string' ? ctx.body.password : '';
   if (password.length < 12) throw new HttpError(400, 'Hasło do kopii musi mieć co najmniej 12 znaków', { field: 'password' });

@@ -149,7 +149,7 @@ test('walidacja danych kontrahenta', async () => {
 let clientId;
 let productId;
 
-test('kontrahent – CRUD i ochrona przed SQL injection w wyszukiwaniu', async () => {
+test('kontrahent - CRUD i ochrona przed SQL injection w wyszukiwaniu', async () => {
   const r = await admin.post('/api/contractors', { name: '<script>alert(1)</script> Klient', nip: '526-025-02-74', kind: 'client', __proto__: { x: 1 }, id: 999 });
   assert.equal(r.status, 200);
   clientId = r.data.id;

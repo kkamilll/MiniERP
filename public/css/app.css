@@ -1,5 +1,5 @@
 /* ================================================================
-   Mini ERP – style
+   Mini ERP - style
    ================================================================ */
 :root {
   --bg: #f4f6fa;
@@ -592,7 +592,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 .doc .doc-footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #e5e7eb; font-size: .75rem; color: #6b7280; text-align: center; white-space: pre-line; }
 .doc p { font-size: .92rem; line-height: 1.6; }
 
-/* Kanban – przeciąganie */
+/* Kanban - przeciąganie */
 .task-card[draggable="true"] { cursor: grab; }
 .task-card.dragging { opacity: .5; }
 .kanban-col.drop-target { border-color: var(--primary); background: var(--primary-soft); }

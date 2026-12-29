@@ -34,7 +34,7 @@ export async function verifyPassword(password, stored) {
 // Stały hash do wyrównania czasu odpowiedzi, gdy użytkownik nie istnieje (utrudnia enumerację kont).
 export const DUMMY_HASH = await hashPassword(crypto.randomBytes(16).toString('hex'));
 
-/** Fragmenty najczęściej używanych haseł – takie hasła łamie się w kilka sekund. */
+/** Fragmenty najczęściej używanych haseł - takie hasła łamie się w kilka sekund. */
 const COMMON = ['haslo', 'password', 'passw0rd', 'qwerty', 'asdfgh', 'zxcvbn', 'admin123', 'administrator', 'minierp', 'polska', 'kochanie', 'zaq12wsx', 'abc123', 'welcome', 'witaj'];
 
 export function checkPasswordStrength(password, username = '') {
@@ -45,7 +45,7 @@ export function checkPasswordStrength(password, username = '') {
   if (/^(.)\1+$/.test(password)) return 'Hasło jest zbyt proste';
   const flat = password.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
   if (COMMON.some((w) => flat.includes(w)) || /(0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321)\d{3}/.test(flat)) {
-    return 'Hasło jest zbyt łatwe do odgadnięcia (popularne słowo lub ciąg cyfr) – wymyśl inne';
+    return 'Hasło jest zbyt łatwe do odgadnięcia (popularne słowo lub ciąg cyfr) - wymyśl inne';
   }
   return null;
 }

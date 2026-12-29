@@ -6,7 +6,7 @@ export const state = { user: null, csrf: null, settings: {} };
 
 /* ------------------- Bezpieczne szablony (anty-XSS) ------------------- */
 // Każda interpolacja w html`` jest automatycznie escapowana.
-// Surowy HTML można wstawić wyłącznie przez raw() – używane tylko dla stałych (ikony).
+// Surowy HTML można wstawić wyłącznie przez raw() - używane tylko dla stałych (ikony).
 
 class SafeHtml {
   constructor(s) { this.s = s; }
@@ -142,8 +142,8 @@ export const money = (cents) => `${moneyFmt.format((Number(cents) || 0) / 100)} 
 export const moneyPlain = (cents) => moneyFmt.format((Number(cents) || 0) / 100);
 export const moneyInput = (cents) => (cents === null || cents === undefined ? '' : (cents / 100).toFixed(2).replace('.', ','));
 export const qtyFmt = (n) => qtyF.format(Number(n) || 0);
-export const fmtDate = (s) => (s ? String(s).slice(0, 10).split('-').reverse().join('.') : '—');
-export const fmtDateTime = (s) => (s ? `${fmtDate(s)} ${String(s).slice(11, 16)}` : '—');
+export const fmtDate = (s) => (s ? String(s).slice(0, 10).split('-').reverse().join('.') : '-');
+export const fmtDateTime = (s) => (s ? `${fmtDate(s)} ${String(s).slice(11, 16)}` : '-');
 export const vatLabel = (r) => (Number(r) < 0 ? 'zw' : `${r}%`);
 export const compactMoney = (cents) => {
   const v = (cents || 0) / 100;
@@ -237,7 +237,7 @@ export const LABELS = {
   invoiceKind: { normal: 'Faktura VAT', correction: 'Faktura korygująca' },
   quoteStatus: { draft: 'Robocza', sent: 'Wysłana', accepted: 'Przyjęta', rejected: 'Odrzucona' },
   interval: { 1: 'Co miesiąc', 2: 'Co 2 miesiące', 3: 'Co kwartał', 6: 'Co pół roku', 12: 'Co rok' },
-  cashKind: { in: 'KP – przyjęcie', out: 'KW – wypłata' },
+  cashKind: { in: 'KP - przyjęcie', out: 'KW - wypłata' },
 };
 export const PERIOD_OPTIONS = [['', 'Cały okres'], ['month', 'Ten miesiąc'], ['prev', 'Poprzedni miesiąc'], ['quarter', 'Ten kwartał'], ['year', 'Ten rok'], ['lastyear', 'Poprzedni rok']];
 export const VAT_OPTIONS = [[23, '23%'], [8, '8%'], [5, '5%'], [0, '0%'], [-1, 'zw']];
@@ -436,7 +436,7 @@ export function showSecret(title, message, secret) {
     title,
     size: 'sm',
     body: html`<p>${message}</p><div class="secret">${secret}</div>
-      <p class="muted small">Hasło jest wyświetlane tylko raz. Przekaż je bezpiecznym kanałem – użytkownik zmieni je przy pierwszym logowaniu.</p>`,
+      <p class="muted small">Hasło jest wyświetlane tylko raz. Przekaż je bezpiecznym kanałem - użytkownik zmieni je przy pierwszym logowaniu.</p>`,
   });
 }
 
@@ -448,7 +448,7 @@ export function table(cols, rows, { empty = 'Brak danych', clickable = false, so
     <thead><tr>${cols.map((c) => html`<th class="${c.cls || ''}" ${c.sort ? raw(`data-sort="${esc(c.sort)}"`) : ''} scope="col">${c.label}${arrow(c)}</th>`)}</tr></thead>
     <tbody>${rows.length
       ? rows.map((r) => html`<tr data-id="${r.id ?? ''}" class="${clickable ? 'clickable' : ''}">${cols.map((c) =>
-        html`<td class="${c.cls || ''}" data-label="${c.label}">${c.render ? c.render(r) : (r[c.key] ?? '—')}</td>`)}</tr>`)
+        html`<td class="${c.cls || ''}" data-label="${c.label}">${c.render ? c.render(r) : (r[c.key] ?? '-')}</td>`)}</tr>`)
       : html`<tr class="empty"><td colspan="${cols.length}">${empty}</td></tr>`}</tbody>
     ${foot || ''}
   </table></div>`;
@@ -518,7 +518,7 @@ export async function lookup(kind, { fresh = false } = {}) {
 export const invalidateLookup = (kind) => lookupCache.delete(kind);
 
 /* -------------------------------- Import CSV -------------------------------- */
-/** Parsuje CSV (separator ; lub , – wykrywany automatycznie, obsługa cudzysłowów). Zwraca tablicę obiektów wg nagłówka. */
+/** Parsuje CSV (separator ; lub , - wykrywany automatycznie, obsługa cudzysłowów). Zwraca tablicę obiektów wg nagłówka. */
 export function parseCsv(text) {
   text = String(text).replace(/^\uFEFF/, '');
   const nl = text.indexOf('\n');
@@ -551,7 +551,7 @@ export function parseCsv(text) {
   return rows.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? '').trim().replace(/^'(?=[=+\-@])/, '')])));
 }
 
-/** Żądanie z plikiem (wysyłka lub pobranie) – z tokenem CSRF. Zwraca Response. */
+/** Żądanie z plikiem (wysyłka lub pobranie) - z tokenem CSRF. Zwraca Response. */
 export async function apiRaw(path, { method = 'GET', body, headers = {}, json } = {}) {
   const h = { ...headers };
   if (method !== 'GET' && state.csrf) h['X-CSRF-Token'] = state.csrf;

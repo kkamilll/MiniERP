@@ -12,7 +12,7 @@ export function renderRecurringList(el) {
   listPage(el, {
     key: 'recurring',
     title: 'Faktury cykliczne',
-    subtitle: 'Abonamenty, najem, obsługa – faktury wystawiają się same w zaplanowanym dniu',
+    subtitle: 'Abonamenty, najem, obsługa - faktury wystawiają się same w zaplanowanym dniu',
     endpoint: '/api/recurring',
     searchPlaceholder: 'Szukaj po nazwie lub nabywcy…',
     actions: html`<button class="btn" type="button" data-run-all>${icon('refresh')} Wystaw zaległe teraz</button>
@@ -22,8 +22,8 @@ export function renderRecurringList(el) {
       { label: 'Nazwa', sort: 'name', render: (r) => html`<a href="#/recurring/${r.id}" class="strong">${r.name}</a>` },
       { label: 'Nabywca', sort: 'contractor_name', render: (r) => r.contractor_name },
       { label: 'Częstotliwość', render: (r) => LABELS.interval[r.interval_months] },
-      { label: 'Następna faktura', sort: 'next_date', render: (r) => (r.active ? fmtDate(r.next_date) : '—') },
-      { label: 'Ostatnia', render: (r) => (r.last_invoice_id ? html`<a href="#/invoices/${r.last_invoice_id}">${r.last_invoice_number}</a>` : '—') },
+      { label: 'Następna faktura', sort: 'next_date', render: (r) => (r.active ? fmtDate(r.next_date) : '-') },
+      { label: 'Ostatnia', render: (r) => (r.last_invoice_id ? html`<a href="#/invoices/${r.last_invoice_id}">${r.last_invoice_number}</a>` : '-') },
       { label: 'Wystawiono', cls: 'num', render: (r) => r.generated_count },
       { label: 'Stan', render: (r) => (r.active ? badge('Aktywna', 'success') : badge('Wyłączona')) },
       { label: 'Brutto', cls: 'num', render: (r) => html`<span class="strong">${money(r.total_gross)}</span>` },
@@ -51,7 +51,7 @@ export async function renderRecurringForm(el, ctx) {
   if (tpl) ctx.setTitle(`Edycja: ${tpl.name}`);
   const nextMonth = (() => { const d = new Date(); d.setMonth(d.getMonth() + 1, 1); return dateStr(d); })();
   const v = tpl || {
-    name: src ? `Cykliczna – ${src.contractor_name}` : '',
+    name: src ? `Cykliczna - ${src.contractor_name}` : '',
     contractor_id: src?.contractor_id || ctx.query.get('contractor'),
     interval_months: 1, next_date: src ? nextMonth : todayStr(),
     payment_days: parseInt(state.settings.payment_days, 10) || 14,
@@ -70,7 +70,7 @@ export async function renderRecurringForm(el, ctx) {
       </div>
       <div class="stack">
         <div class="card"><div class="card-body"><div class="form-grid cols-3">
-          ${fields([{ name: 'name', label: 'Nazwa (dla Ciebie)', required: true, max: 120, placeholder: 'np. Abonament serwisowy – Hotel' }], v)}
+          ${fields([{ name: 'name', label: 'Nazwa (dla Ciebie)', required: true, max: 120, placeholder: 'np. Abonament serwisowy - Hotel' }], v)}
           ${contractorPicker(contractors, v.contractor_id, pickerOpts)}
           ${fields([
             { name: 'interval_months', label: 'Częstotliwość', type: 'select', options: INTERVALS },
@@ -133,12 +133,12 @@ export async function renderRecurring(el, ctx) {
     <div class="grid grid-2">
       <div class="card"><div class="card-head"><h2>Harmonogram</h2></div><div class="card-body">
         <dl class="props">
-          <dt>Następna faktura</dt><dd>${r.active ? html`<strong>${fmtDate(r.next_date)}</strong>` : '— (wyłączona)'}</dd>
-          <dt>Kolejne terminy</dt><dd>${r.active ? upcoming(r).map(fmtDate).join(', ') : '—'}</dd>
+          <dt>Następna faktura</dt><dd>${r.active ? html`<strong>${fmtDate(r.next_date)}</strong>` : '- (wyłączona)'}</dd>
+          <dt>Kolejne terminy</dt><dd>${r.active ? upcoming(r).map(fmtDate).join(', ') : '-'}</dd>
           <dt>Koniec</dt><dd>${r.end_date ? fmtDate(r.end_date) : 'bezterminowo'}</dd>
           <dt>Termin płatności</dt><dd>${r.payment_days} dni · ${LABELS.payment[r.payment_method]}${r.split_payment ? ' · MPP' : ''}</dd>
           <dt>Wystawiono</dt><dd>${r.generated_count}</dd>
-          <dt>Uwagi</dt><dd>${r.notes || '—'}</dd>
+          <dt>Uwagi</dt><dd>${r.notes || '-'}</dd>
         </dl>
         <p class="muted small">Serwer sprawdza co godzinę, czy nadszedł termin, i wystawia fakturę automatycznie (także zaległe, np. po przerwie w działaniu).</p>
       </div></div>
@@ -194,5 +194,5 @@ function upcoming(r) {
     if (r.end_date && d > r.end_date) break;
     out.push(d);
   }
-  return out.length ? out : ['—'];
+  return out.length ? out : ['-'];
 }

@@ -7,10 +7,10 @@ const routes = [];
 
 /**
  * Rejestruje trasę API.
- * opts.public      – nie wymaga zalogowania
- * opts.min         – minimalna rola ('employee' | 'manager' | 'admin')
- * opts.allowPwChange – dostępna nawet, gdy użytkownik musi zmienić hasło
- * opts.raw         – handler sam wysyła odpowiedź
+ * opts.public      - nie wymaga zalogowania
+ * opts.min         - minimalna rola ('employee' | 'manager' | 'admin')
+ * opts.allowPwChange - dostępna nawet, gdy użytkownik musi zmienić hasło
+ * opts.raw         - handler sam wysyła odpowiedź
  */
 export function route(method, path, handler, opts = {}) {
   const keys = [];
@@ -80,7 +80,7 @@ export async function handleApi(req, res, url) {
     if (mutating) checkCsrf(req, session);
   }
 
-  // opts.rawBody – handler sam czyta treść (np. przesyłany plik); CSRF i Origin są sprawdzane jak zwykle
+  // opts.rawBody - handler sam czyta treść (np. przesyłany plik); CSRF i Origin są sprawdzane jak zwykle
   const body = mutating && !r.opts.rawBody ? await readJson(req, config.maxBodyBytes) : {};
 
   const ctx = {

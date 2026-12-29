@@ -18,7 +18,7 @@ export function attachmentsPanel(container, entity, id, { onChange } = {}) {
           </li>`)}</ul>`
         : html`<p class="muted small">Brak załączników.</p>`}
         <div class="drop" data-drop tabindex="0" role="button">${icon('upload')} Przeciągnij plik tutaj albo <strong>kliknij, aby wybrać</strong>
-          <div class="muted small">PDF, JPG, PNG lub WEBP, do 10 MB – np. skan faktury, umowa, paragon</div></div>`);
+          <div class="muted small">PDF, JPG, PNG lub WEBP, do 10 MB - np. skan faktury, umowa, paragon</div></div>`);
       bind(list);
       onChange?.(list.length);
     } catch (err) { showError(err); }
@@ -59,7 +59,7 @@ export function attachmentsPanel(container, entity, id, { onChange } = {}) {
 
 export function attachmentsDialog(entity, id, title) {
   return modal({
-    title: `Załączniki – ${title}`,
+    title: `Załączniki - ${title}`,
     body: html`<div data-files></div>`,
     onOpen: (form) => attachmentsPanel($('[data-files]', form), entity, id),
   });

@@ -184,7 +184,7 @@ route('POST', '/api/stock/receipt', (ctx) => {
     for (const it of items) {
       const p = q.get('SELECT id, name, is_service, vat_rate, purchase_price FROM products WHERE id = ?', it.product_id);
       if (!p) throw new HttpError(400, 'Wybrany produkt nie istnieje');
-      if (p.is_service) throw new HttpError(400, `„${p.name}” to usługa – nie ma stanu magazynowego`);
+      if (p.is_service) throw new HttpError(400, `„${p.name}” to usługa - nie ma stanu magazynowego`);
       moveStock({ productId: p.id, kind: 'in', qty: it.qty, note: d.note || 'Przyjęcie dostawy', ref, userId: ctx.user.id, allowNegative: true });
       const price = it.purchase_price ?? p.purchase_price;
       if (d.update_prices && it.purchase_price !== null) q.run('UPDATE products SET purchase_price = ? WHERE id = ?', it.purchase_price, p.id);
@@ -198,7 +198,7 @@ route('POST', '/api/stock/receipt', (ctx) => {
         const l = calcLine(1, net, rate);
         q.run(`INSERT INTO expenses (expense_date, category, description, contractor_id, document_no, amount_net, vat_rate, amount_vat, amount_gross, paid, created_by)
                 VALUES (?, 'Towary', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          d.receipt_date, `Zakup towarów – ${number}`, d.contractor_id, d.document_no, net, rate, l.vat, l.gross, d.expense_paid, ctx.user.id);
+          d.receipt_date, `Zakup towarów - ${number}`, d.contractor_id, d.document_no, net, rate, l.vat, l.gross, d.expense_paid, ctx.user.id);
       }
     }
     ctx.audit('stock_receipt', 'product', null, { number, items: items.length, value_net: total });

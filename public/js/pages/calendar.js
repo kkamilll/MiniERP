@@ -61,7 +61,7 @@ export async function renderCalendar(el, ctx) {
           const evs = byDay.get(ds) || [];
           return html`<div class="cal-day ${d.getMonth() !== m ? 'other' : ''} ${ds === today ? 'today' : ''} ${evs.length ? '' : 'empty'}">
             <div class="cal-num">${d.getDate()}<span class="cal-dow-m">${DAYS[(d.getDay() + 6) % 7]}</span></div>
-            ${evs.map((e) => html`<a class="cal-ev cal-${e.type} ${e.late ? 'late' : ''}" href="${TYPES[e.type].href(e)}" title="${TYPES[e.type].label}: ${e.title}${e.sub ? ` – ${e.sub}` : ''}${e.amount ? ` – ${money(e.amount)}` : ''}">
+            ${evs.map((e) => html`<a class="cal-ev cal-${e.type} ${e.late ? 'late' : ''}" href="${TYPES[e.type].href(e)}" title="${TYPES[e.type].label}: ${e.title}${e.sub ? ` - ${e.sub}` : ''}${e.amount ? ` - ${money(e.amount)}` : ''}">
               ${icon(TYPES[e.type].icon)}<span>${e.title}${e.amount ? html` <b>${money(e.amount)}</b>` : ''}</span></a>`)}
           </div>`;
         })}

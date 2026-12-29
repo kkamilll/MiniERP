@@ -97,7 +97,7 @@ route('POST', '/api/expenses/:id/pay', (ctx) => {
     if (!paid) q.run('DELETE FROM cash_entries WHERE expense_id = ?', id);
     else if (cash && !e.paid) {
       number = createCashEntry({
-        kind: 'out', date: today(), amount: e.amount_gross, description: `${e.document_no ? e.document_no + ' – ' : ''}${e.description}`.slice(0, 200),
+        kind: 'out', date: today(), amount: e.amount_gross, description: `${e.document_no ? e.document_no + ' - ' : ''}${e.description}`.slice(0, 200),
         contractorId: e.contractor_id, expenseId: id, userId: ctx.user.id,
       }).number;
     }

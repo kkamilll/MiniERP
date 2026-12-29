@@ -16,4 +16,4 @@ if (user) {
   q.run("INSERT INTO users (username, full_name, password_hash, role, must_change_password) VALUES (?, 'Administrator', ?, 'admin', 1)", username, hash);
 }
 q.run("INSERT INTO audit_log (username, action, entity, details) VALUES (?, 'reset_password', 'user', 'reset z linii poleceń')", username);
-console.log(`Login: ${username}\nNowe hasło tymczasowe: ${password}\n(zmiana wymagana przy logowaniu; logowanie dwuetapowe zostało wyłączone – włącz je ponownie w profilu)`);
+console.log(`Login: ${username}\nNowe hasło tymczasowe: ${password}\n(zmiana wymagana przy logowaniu; logowanie dwuetapowe zostało wyłączone - włącz je ponownie w profilu)`);

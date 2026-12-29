@@ -172,9 +172,9 @@ route('PUT', '/api/invoices/:id', (ctx) => {
   tx(() => {
     const inv = getInvoice(id);
     if (inv.status !== 'unpaid') throw new HttpError(409, 'Można edytować tylko nieopłacone faktury');
-    if (inv.kind === 'correction') throw new HttpError(409, 'Korekty nie można edytować – anuluj ją i wystaw nową');
-    if (inv.paid_amount) throw new HttpError(409, 'Do faktury zarejestrowano wpłaty – usuń je przed edycją lub wystaw korektę');
-    if (activeCorrections(id).length) throw new HttpError(409, 'Do faktury wystawiono korektę – zmiany wprowadzaj kolejną korektą');
+    if (inv.kind === 'correction') throw new HttpError(409, 'Korekty nie można edytować - anuluj ją i wystaw nową');
+    if (inv.paid_amount) throw new HttpError(409, 'Do faktury zarejestrowano wpłaty - usuń je przed edycją lub wystaw korektę');
+    if (activeCorrections(id).length) throw new HttpError(409, 'Do faktury wystawiono korektę - zmiany wprowadzaj kolejną korektą');
     const c = requireContractor(d.contractor_id);
     checkDates(d);
     q.run(
@@ -231,7 +231,7 @@ route('POST', '/api/invoices/:id/correction', (ctx) => {
       for (const it of items) if (it.product_id) diff.set(it.product_id, (diff.get(it.product_id) || 0) - Number(it.qty));
       for (const [pid, qty] of diff) {
         const back = Math.round(qty * 1000) / 1000;
-        if (back > 0) moveStock({ productId: pid, kind: 'in', qty: back, note: `Zwrot – korekta do ${orig.number}`, ref: number, userId: ctx.user.id });
+        if (back > 0) moveStock({ productId: pid, kind: 'in', qty: back, note: `Zwrot - korekta do ${orig.number}`, ref: number, userId: ctx.user.id });
       }
     }
     ctx.audit('create', 'invoice', cid, { number, correction_of: orig.number });
@@ -337,8 +337,8 @@ route('POST', '/api/invoices/:id/cancel', (ctx) => {
   tx(() => {
     const inv = getInvoice(id);
     if (inv.status !== 'unpaid') throw new HttpError(409, 'Można anulować tylko nieopłaconą fakturę');
-    if (inv.paid_amount) throw new HttpError(409, 'Do faktury zarejestrowano wpłaty – najpierw je usuń');
-    if (inv.kind === 'normal' && activeCorrections(id).length) throw new HttpError(409, 'Do faktury wystawiono korekty – najpierw je anuluj');
+    if (inv.paid_amount) throw new HttpError(409, 'Do faktury zarejestrowano wpłaty - najpierw je usuń');
+    if (inv.kind === 'normal' && activeCorrections(id).length) throw new HttpError(409, 'Do faktury wystawiono korekty - najpierw je anuluj');
     if (inv.kind === 'correction') {
       const last = q.get("SELECT id FROM invoices WHERE corrected_id = ? AND status <> 'cancelled' ORDER BY id DESC LIMIT 1", inv.corrected_id);
       if (last && last.id !== id) throw new HttpError(409, 'Można anulować tylko ostatnią korektę danej faktury');

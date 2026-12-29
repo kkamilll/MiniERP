@@ -90,10 +90,10 @@ export function renderContractors(el) {
     columns: [
       { label: 'Nazwa', sort: 'name', render: (r) => html`<a href="#/contractors/${r.id}" class="strong">${r.name}</a>` },
       { label: 'Typ', render: (r) => LABELS.kind[r.kind] },
-      { label: 'NIP', render: (r) => r.nip || '—' },
-      { label: 'Miasto', sort: 'city', render: (r) => r.city || '—' },
-      { label: 'Kontakt', render: (r) => html`${r.email ? html`<a href="mailto:${r.email}">${r.email}</a>` : ''}${r.email && r.phone ? ' · ' : ''}${r.phone || ''}${!r.email && !r.phone ? '—' : ''}` },
-      { label: 'Należności', cls: 'num', sort: 'unpaid_gross', render: (r) => (r.unpaid_gross ? html`<span class="overdue-text">${money(r.unpaid_gross)}</span>` : '—') },
+      { label: 'NIP', render: (r) => r.nip || '-' },
+      { label: 'Miasto', sort: 'city', render: (r) => r.city || '-' },
+      { label: 'Kontakt', render: (r) => html`${r.email ? html`<a href="mailto:${r.email}">${r.email}</a>` : ''}${r.email && r.phone ? ' · ' : ''}${r.phone || ''}${!r.email && !r.phone ? '-' : ''}` },
+      { label: 'Należności', cls: 'num', sort: 'unpaid_gross', render: (r) => (r.unpaid_gross ? html`<span class="overdue-text">${money(r.unpaid_gross)}</span>` : '-') },
       { label: '', cls: 'actions', render: () => html`${actionBtn('edit', 'edit', 'Edytuj')}${can('manager') ? actionBtn('delete', 'trash', 'Usuń', 'danger') : ''}` },
     ],
     onRowClick: (r) => (location.hash = `#/contractors/${r.id}`),
@@ -153,11 +153,11 @@ export async function renderContractor(el, ctx) {
     <div class="grid grid-2">
       <div class="card"><div class="card-head"><h2>Dane</h2></div><div class="card-body">
         <dl class="props">
-          <dt>Adres</dt><dd>${addr || '—'}</dd>
-          <dt>E-mail</dt><dd>${c.email ? html`<a href="mailto:${c.email}">${c.email}</a>` : '—'}</dd>
-          <dt>Telefon</dt><dd>${c.phone ? html`<a href="tel:${c.phone.replace(/[^\d+]/g, '')}">${c.phone}</a>` : '—'}</dd>
+          <dt>Adres</dt><dd>${addr || '-'}</dd>
+          <dt>E-mail</dt><dd>${c.email ? html`<a href="mailto:${c.email}">${c.email}</a>` : '-'}</dd>
+          <dt>Telefon</dt><dd>${c.phone ? html`<a href="tel:${c.phone.replace(/[^\d+]/g, '')}">${c.phone}</a>` : '-'}</dd>
           <dt>Dodano</dt><dd>${fmtDate(c.created_at)}</dd>
-          <dt>Notatki</dt><dd>${c.notes || '—'}</dd>
+          <dt>Notatki</dt><dd>${c.notes || '-'}</dd>
         </dl></div></div>
       <div class="card"><div class="card-head"><h2>Ostatnie zamówienia</h2></div>
         ${table([
@@ -183,14 +183,14 @@ export async function renderContractor(el, ctx) {
 export async function renderReminder(el, ctx) {
   const r = await api(`/api/contractors/${ctx.params.id}/reminder`);
   if (!ctx.isActive()) return;
-  ctx.setTitle(`Wezwanie do zapłaty – ${r.contractor.name}`);
+  ctx.setTitle(`Wezwanie do zapłaty - ${r.contractor.name}`);
   const c = r.contractor;
   const s = r.seller;
   mount(el, html`
     <div class="page-head no-print">
       <div><h1>Wezwanie do zapłaty</h1><div class="sub">${c.name}</div></div>
       <div class="actions"><a class="btn" href="#/contractors/${c.id}">← Kontrahent</a>
-        ${c.email ? html`<a class="btn" href="mailto:${c.email}?subject=${encodeURIComponent(`Wezwanie do zapłaty – ${s.name}`)}">${icon('mail')} E-mail</a>` : ''}
+        ${c.email ? html`<a class="btn" href="mailto:${c.email}?subject=${encodeURIComponent(`Wezwanie do zapłaty - ${s.name}`)}">${icon('mail')} E-mail</a>` : ''}
         ${r.invoices.length ? html`<button class="btn btn-primary" type="button" data-print>${icon('print')} Drukuj / PDF</button>` : ''}</div>
     </div>
     ${r.invoices.length ? html`

@@ -15,7 +15,7 @@ export async function renderProfile(el, ctx) {
         <dl class="props">
           <dt>Imię i nazwisko</dt><dd>${u.full_name}</dd>
           <dt>Login</dt><dd>${u.username}</dd>
-          <dt>E-mail</dt><dd>${u.email || '—'}</dd>
+          <dt>E-mail</dt><dd>${u.email || '-'}</dd>
           <dt>Rola</dt><dd>${LABELS.role[u.role]}</dd>
         </dl>
         <p class="muted small mt">Zmiany danych konta wykonuje administrator.</p>
@@ -30,11 +30,11 @@ export async function renderProfile(el, ctx) {
     </div>
 
     <div class="card mt"><div class="card-head"><h2>${icon('shield')} Logowanie dwuetapowe (2FA)</h2>
-        ${tfa.enabled ? badge('Włączone', 'success') : badge(privileged ? 'Wyłączone – zalecamy włączyć' : 'Wyłączone', privileged ? 'warning' : '')}</div>
+        ${tfa.enabled ? badge('Włączone', 'success') : badge(privileged ? 'Wyłączone - zalecamy włączyć' : 'Wyłączone', privileged ? 'warning' : '')}</div>
       <div class="card-body">
         ${tfa.enabled ? html`
           <p>Przy logowaniu oprócz hasła podajesz kod z aplikacji w telefonie. Nawet jeśli ktoś pozna Twoje hasło, nie zaloguje się bez telefonu.</p>
-          <p class="muted small">Pozostało kodów awaryjnych: <strong>${tfa.recovery_left}</strong>${tfa.recovery_left <= 3 ? ' – wygeneruj nowe i schowaj w bezpiecznym miejscu.' : ''}</p>
+          <p class="muted small">Pozostało kodów awaryjnych: <strong>${tfa.recovery_left}</strong>${tfa.recovery_left <= 3 ? ' - wygeneruj nowe i schowaj w bezpiecznym miejscu.' : ''}</p>
           <div class="row-gap"><button class="btn" type="button" data-recovery>${icon('key')} Nowe kody awaryjne</button>
             <button class="btn btn-ghost" type="button" data-disable>Wyłącz logowanie dwuetapowe</button></div>`
         : html`
@@ -47,7 +47,7 @@ export async function renderProfile(el, ctx) {
         ${sessions.length > 1 ? html`<button class="btn btn-sm" type="button" data-revoke-all>${icon('logout')} Wyloguj pozostałe urządzenia</button>` : ''}</div>
       ${table([
         { label: 'Urządzenie', render: (s) => html`${describeAgent(s.user_agent)}${s.current ? html` ${badge('to urządzenie', 'info')}` : ''}` },
-        { label: 'Adres IP', render: (s) => html`<span class="mono">${s.ip || '—'}</span>` },
+        { label: 'Adres IP', render: (s) => html`<span class="mono">${s.ip || '-'}</span>` },
         { label: 'Zalogowano', render: (s) => fmtDateTime(isoLocal(s.created_at)) },
         { label: 'Ostatnia aktywność', render: (s) => fmtDateTime(isoLocal(s.last_seen)) },
         { label: '', cls: 'actions', render: (s) => (s.current ? '' : html`<button class="icon-btn danger" type="button" data-revoke="${s.id}" title="Wyloguj to urządzenie" aria-label="Wyloguj to urządzenie">${icon('logout')}</button>`) },
@@ -92,7 +92,7 @@ export async function renderProfile(el, ctx) {
         </ol>
         ${formGrid([{ name: 'code', label: 'Kod z aplikacji', required: true, full: true, max: 6, autocomplete: 'one-time-code' }])}`,
       onOpen: (f) => $('[data-copy]', f).addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(setup.secret); toast('Skopiowano klucz'); } catch { toast('Nie udało się skopiować – przepisz klucz ręcznie', 'info'); }
+        try { await navigator.clipboard.writeText(setup.secret); toast('Skopiowano klucz'); } catch { toast('Nie udało się skopiować - przepisz klucz ręcznie', 'info'); }
       }),
       onSubmit: (f, d) => api('/api/auth/2fa/enable', { method: 'POST', body: d }),
     });
@@ -135,9 +135,9 @@ export async function renderProfile(el, ctx) {
 
 function showRecoveryCodes(codes) {
   return modal({
-    title: 'Kody awaryjne – zapisz je teraz',
+    title: 'Kody awaryjne - zapisz je teraz',
     body: html`<p>Gdy zgubisz telefon, zalogujesz się jednym z tych kodów (każdy działa raz). <strong>Są pokazywane tylko teraz.</strong>
-        Wydrukuj je albo zapisz w bezpiecznym miejscu – nie w tym komputerze.</p>
+        Wydrukuj je albo zapisz w bezpiecznym miejscu - nie w tym komputerze.</p>
       <div class="recovery-codes mono">${codes.map((c) => html`<span>${c}</span>`)}</div>
       <div class="row-gap"><button class="btn btn-sm" type="button" data-copy>${icon('copy')} Kopiuj</button>
         <button class="btn btn-sm" type="button" data-print>${icon('print')} Drukuj</button></div>`,

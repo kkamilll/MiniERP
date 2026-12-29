@@ -182,7 +182,7 @@ route('GET', '/api/reports', (ctx) => {
        FROM expenses WHERE expense_date BETWEEN ? AND ? GROUP BY category ORDER BY net DESC`, from, to);
   const monthly = monthlySeries(monthsBetween(from, to), from, to);
 
-  // Wiekowanie należności – stan na dziś, niezależnie od wybranego okresu
+  // Wiekowanie należności - stan na dziś, niezależnie od wybranego okresu
   const aging = q.get(
     `SELECT
        COALESCE(SUM(CASE WHEN i.due_date >= date('now','localtime') THEN i.total_gross - i.paid_amount END),0) AS current,
@@ -255,7 +255,7 @@ route('GET', '/api/calendar', (ctx) => {
 
 const RATES = [23, 8, 5, 0, -1];
 
-/** Rejestr sprzedaży (faktury i korekty) lub zakupów (koszty) – do przekazania księgowości. */
+/** Rejestr sprzedaży (faktury i korekty) lub zakupów (koszty) - do przekazania księgowości. */
 route('GET', '/api/reports/vat-register', (ctx) => {
   const from = ctx.query.get('from');
   const to = ctx.query.get('to');

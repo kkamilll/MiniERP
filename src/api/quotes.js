@@ -119,7 +119,7 @@ route('POST', '/api/quotes/:id/order', (ctx) => {
   const orderId = tx(() => {
     const o = getQuote(id);
     if (o.order_id) throw new HttpError(409, 'Z tej oferty utworzono już zamówienie');
-    if (o.status === 'rejected') throw new HttpError(409, 'Oferta została odrzucona – przywróć ją, aby utworzyć zamówienie');
+    if (o.status === 'rejected') throw new HttpError(409, 'Oferta została odrzucona - przywróć ją, aby utworzyć zamówienie');
     const items = q.all('SELECT * FROM quote_items WHERE quote_id = ? ORDER BY position, id', id);
     const s = getSettings();
     const date = new Date();
@@ -144,7 +144,7 @@ route('DELETE', '/api/quotes/:id', (ctx) => {
   const id = idParam(ctx);
   tx(() => {
     const o = getQuote(id);
-    if (o.order_id) throw new HttpError(409, 'Z oferty utworzono zamówienie – nie można jej usunąć');
+    if (o.order_id) throw new HttpError(409, 'Z oferty utworzono zamówienie - nie można jej usunąć');
     q.run('DELETE FROM quotes WHERE id = ?', id);
     ctx.audit('delete', 'quote', id, { number: o.number });
   });

@@ -30,7 +30,7 @@ export function renderInvoices(el) {
       { label: 'Termin płatności', sort: 'due_date', render: (r) => html`<span class="${r.overdue ? 'overdue-text' : ''}">${fmtDate(r.due_date)}</span>` },
       { label: 'Status', render: (r) => invoiceBadge(r) },
       { label: 'Brutto', cls: 'num', sort: 'total_gross', render: (r) => html`<span class="strong">${money(r.total_gross)}</span>` },
-      { label: 'Pozostało', cls: 'num', render: (r) => (r.status === 'unpaid' && remaining(r) ? html`<span class="${r.overdue ? 'overdue-text' : ''}">${money(remaining(r))}</span>` : '—') },
+      { label: 'Pozostało', cls: 'num', render: (r) => (r.status === 'unpaid' && remaining(r) ? html`<span class="${r.overdue ? 'overdue-text' : ''}">${money(remaining(r))}</span>` : '-') },
     ],
     onRowClick: (r) => (location.hash = `#/invoices/${r.id}`),
     csv: {
@@ -223,7 +223,7 @@ export async function renderCorrectionForm(el, ctx) {
 /* ------------------------------ Podgląd ------------------------------ */
 
 export const partyBlock = (p) => html`
-  <div><strong>${p.name || '—'}</strong></div>
+  <div><strong>${p.name || '-'}</strong></div>
   ${p.address ? html`<div>${p.address}</div>` : ''}
   ${p.postal_code || p.city ? html`<div>${[p.postal_code, p.city].filter(Boolean).join(' ')}</div>` : ''}
   ${p.country && p.country !== 'Polska' ? html`<div>${p.country}</div>` : ''}
@@ -237,7 +237,7 @@ const docItems = (items) => html`<table>
   <tbody>${items.length ? items.map((it, i) => html`<tr><td>${i + 1}</td><td>${it.name}</td><td class="num">${qtyFmt(it.qty)}</td><td>${it.unit}</td>
     <td class="num">${money(it.price_net)}</td><td class="num">${money(it.net)}</td><td class="num">${vatLabel(it.vat_rate)}</td>
     <td class="num">${money(it.vat)}</td><td class="num">${money(it.gross)}</td></tr>`)
-    : html`<tr><td colspan="9" class="center">— brak pozycji (korekta do zera) —</td></tr>`}</tbody>
+    : html`<tr><td colspan="9" class="center">- brak pozycji (korekta do zera) -</td></tr>`}</tbody>
 </table>`;
 
 async function registerPayment(inv) {
@@ -331,7 +331,7 @@ export async function renderInvoice(el, ctx) {
           ${manager && (inv.paid_amount || inv.status === 'paid') && inv.status !== 'cancelled' ? html`<button class="btn btn-sm btn-ghost" type="button" data-unpay>Usuń wszystkie</button>` : ''}</div>
         ${table([
           { label: 'Data', render: (p) => fmtDate(p.paid_at) },
-          { label: 'Forma', render: (p) => html`${LABELS.payment[p.method] || '—'}${p.cash_id ? html`<div class="small"><a href="#/cash/${p.cash_id}">${p.cash_number}</a></div>` : ''}` },
+          { label: 'Forma', render: (p) => html`${LABELS.payment[p.method] || '-'}${p.cash_id ? html`<div class="small"><a href="#/cash/${p.cash_id}">${p.cash_number}</a></div>` : ''}` },
           { label: 'Uwagi', render: (p) => html`${p.note || ''}${p.user_name ? html`<div class="muted small">${p.user_name}</div>` : ''}` },
           { label: 'Kwota', cls: 'num', render: (p) => html`<strong>${money(p.amount)}</strong>` },
           ...(manager && inv.status !== 'cancelled' ? [{ label: '', cls: 'actions', render: (p) => html`<button type="button" class="icon-btn danger" data-del-payment="${p.id}" title="Usuń wpłatę" aria-label="Usuń wpłatę">${icon('trash')}</button>` }] : []),
@@ -361,7 +361,7 @@ export async function renderInvoice(el, ctx) {
   $('[data-print]', el).addEventListener('click', () => window.print());
   $('[data-pay]', el)?.addEventListener('click', async () => {
     const r = await registerPayment(inv);
-    if (r) { toast(`${r.status === 'paid' ? 'Faktura rozliczona' : 'Zarejestrowano wpłatę częściową'}${r.cash ? ` – dokument kasowy ${r.cash}` : ''}`); reload(); }
+    if (r) { toast(`${r.status === 'paid' ? 'Faktura rozliczona' : 'Zarejestrowano wpłatę częściową'}${r.cash ? ` - dokument kasowy ${r.cash}` : ''}`); reload(); }
   });
   $('[data-unpay]', el)?.addEventListener('click', async () => {
     if (!(await confirmDialog('Usunąć wszystkie zarejestrowane płatności tej faktury?', { danger: true, confirmLabel: 'Usuń płatności' }))) return;

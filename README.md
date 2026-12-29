@@ -2,6 +2,8 @@
 
 System ERP dla małej firmy w przeglądarce: sprzedaż, zakupy, magazyn, finanse i zadania, bez zewnętrznych zależności.
 
+![Pulpit](docs/screenshot.png)
+
 ## Funkcje
 
 - **Sprzedaż i zakupy:** oferty, zamówienia, faktury VAT, korekty, faktury cykliczne, płatności częściowe, wezwania do zapłaty

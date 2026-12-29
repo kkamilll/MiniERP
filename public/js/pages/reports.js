@@ -2,7 +2,7 @@ import { $, $$, api, plural, dateStr, downloadCsv, csvMoney, html, icon, money, 
 
 const MONTHS = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
 const monthLabel = (ym) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
-const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(1).replace('.', ',')}%` : '—');
+const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(1).replace('.', ',')}%` : '-');
 
 function presets() {
   const now = new Date();
@@ -29,8 +29,8 @@ export async function renderReports(el, ctx) {
       <div><h1>Raporty</h1><div class="sub">Sprzedaż, koszty, marża, VAT, należności i najlepsi klienci</div></div>
       <div class="actions"><button class="btn" data-print type="button">${icon('print')} Drukuj</button>
         <button class="btn" data-csv type="button">${icon('download')} CSV</button>
-        <button class="btn" data-register="sales" type="button" title="Rejestr sprzedaży VAT za wybrany okres – dla księgowości">${icon('download')} Rejestr sprzedaży</button>
-        <button class="btn" data-register="purchases" type="button" title="Rejestr zakupów (koszty) za wybrany okres – dla księgowości">${icon('download')} Rejestr zakupów</button></div>
+        <button class="btn" data-register="sales" type="button" title="Rejestr sprzedaży VAT za wybrany okres - dla księgowości">${icon('download')} Rejestr sprzedaży</button>
+        <button class="btn" data-register="purchases" type="button" title="Rejestr zakupów (koszty) za wybrany okres - dla księgowości">${icon('download')} Rejestr zakupów</button></div>
     </div>
     <div class="card no-print"><div class="toolbar">
       ${ps.map(([k, label]) => html`<button class="btn btn-sm" type="button" data-preset="${k}">${label}</button>`)}
@@ -53,7 +53,7 @@ export async function renderReports(el, ctx) {
       const agingTotal = r.aging.current + r.aging.d30 + r.aging.d60 + r.aging.d90 + r.aging.d90plus;
       const maxMonth = Math.max(1, ...r.monthly.flatMap((m) => [m.sales, m.expenses]));
       mount(out, html`
-        <p class="muted small print-only">Okres: ${r.from} – ${r.to}</p>
+        <p class="muted small print-only">Okres: ${r.from} - ${r.to}</p>
         <div class="kpis">
           <div class="card kpi"><div class="label">Sprzedaż netto</div><div class="value">${money(r.sales.net)}</div>
             <div class="hint">${r.sales.n} ${plural(r.sales.n, 'faktura', 'faktury', 'faktur')}${r.sales.corrections ? ` + ${r.sales.corrections} kor.` : ''} · brutto ${money(r.sales.gross)}</div></div>
@@ -102,7 +102,7 @@ export async function renderReports(el, ctx) {
               { label: 'Pozycja', render: (x) => x.name },
               { label: 'Ilość', cls: 'num', render: (x) => `${qtyFmt(x.qty)} ${x.unit}` },
               { label: 'Netto', cls: 'num', render: (x) => money(x.net) },
-              { label: 'Marża', cls: 'num', render: (x) => (x.cost ? `${money(x.net - Math.round(x.cost))}` : '—') },
+              { label: 'Marża', cls: 'num', render: (x) => (x.cost ? `${money(x.net - Math.round(x.cost))}` : '-') },
             ], r.top_products, { empty: 'Brak sprzedaży w tym okresie' })}</div>
           <div class="card"><div class="card-head"><h2>VAT należny (sprzedaż)</h2></div>
             ${table([
@@ -148,7 +148,7 @@ export async function renderReports(el, ctx) {
     if (regBtn) exportRegister(regBtn.dataset.register, { from: $('#rf', el).value, to: $('#rt', el).value });
     if (e.target.closest('[data-csv]') && last) {
       downloadCsv(`raport-${last.from}-${last.to}.csv`, [
-        { Pozycja: 'Okres', Wartość: `${last.from} – ${last.to}` },
+        { Pozycja: 'Okres', Wartość: `${last.from} - ${last.to}` },
         { Pozycja: 'Sprzedaż netto', Wartość: csvMoney(last.sales.net) },
         { Pozycja: 'Sprzedaż VAT', Wartość: csvMoney(last.sales.vat) },
         { Pozycja: 'Sprzedaż brutto', Wartość: csvMoney(last.sales.gross) },
@@ -168,7 +168,7 @@ export async function renderReports(el, ctx) {
   load();
 }
 
-/** Rejestr VAT do pliku CSV (otwiera się w Excelu) – kolumny netto/VAT dla każdej stawki. */
+/** Rejestr VAT do pliku CSV (otwiera się w Excelu) - kolumny netto/VAT dla każdej stawki. */
 async function exportRegister(type, { from, to }) {
   try {
     const r = await api('/api/reports/vat-register', { query: { type, from, to } });

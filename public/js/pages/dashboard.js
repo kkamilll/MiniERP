@@ -45,7 +45,7 @@ function salesChart(series) {
     svg += `<text class="tick" x="${cx}" y="${H - 6}" text-anchor="middle">${monthLabel(s.month)}</text>`;
     svg += `<rect class="hit" data-i="${i}" x="${m.l + group * i}" y="${m.t}" width="${group}" height="${ih}"/>`;
   });
-  // SVG zbudowany wyłącznie z liczb i stałych etykiet – bez danych użytkownika
+  // SVG zbudowany wyłącznie z liczb i stałych etykiet - bez danych użytkownika
   return raw(`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sprzedaż i koszty netto w ostatnich 6 miesiącach">${svg}</svg>`);
 }
 
@@ -159,7 +159,7 @@ export async function renderDashboard(el, ctx) {
 
       ${d.late_orders.length ? html`
       <div class="card">
-        <div class="card-head"><h2>Zamówienia – zbliża się termin</h2><a href="#/orders" class="small">Zamówienia →</a></div>
+        <div class="card-head"><h2>Zamówienia - zbliża się termin</h2><a href="#/orders" class="small">Zamówienia →</a></div>
         <ul class="list">${d.late_orders.map((o) => html`
           <li><div><a class="primary" href="#/orders/${o.id}">${o.number}</a><div class="meta">${o.contractor_name}</div></div>
             <div class="right"><div class="meta ${o.delivery_date < today ? 'overdue-text' : ''}">termin ${fmtDate(o.delivery_date)}</div></div></li>`)}</ul>

@@ -114,7 +114,7 @@ route('PUT', '/api/orders/:id', (ctx) => {
       saveItems(id, items);
       ctx.audit('update', 'order', id, { number: o.number });
     } else {
-      // Zamówienie zamknięte – można zmienić tylko uwagi i status
+      // Zamówienie zamknięte - można zmienić tylko uwagi i status
       q.run('UPDATE orders SET notes = ? WHERE id = ?', d.notes, id);
     }
     changeStatus(ctx, getOrder(id), d.status);
@@ -155,7 +155,7 @@ route('DELETE', '/api/orders/:id', (ctx) => {
   tx(() => {
     const o = getOrder(id);
     if (o.stock_applied || o.status === 'completed') throw new HttpError(409, 'Nie można usunąć zrealizowanego zamówienia. Najpierw je anuluj.');
-    if (o.invoice_id) throw new HttpError(409, 'Do zamówienia wystawiono fakturę – nie można go usunąć');
+    if (o.invoice_id) throw new HttpError(409, 'Do zamówienia wystawiono fakturę - nie można go usunąć');
     q.run('DELETE FROM orders WHERE id = ?', id);
     ctx.audit('delete', 'order', id, { number: o.number });
   });

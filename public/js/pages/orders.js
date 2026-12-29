@@ -21,7 +21,7 @@ export function renderOrders(el) {
       { label: 'Data', sort: 'order_date', render: (r) => fmtDate(r.order_date) },
       { label: 'Termin', render: (r) => fmtDate(r.delivery_date) },
       { label: 'Status', sort: 'status', render: (r) => orderBadge(r.status) },
-      { label: 'Faktura', render: (r) => (r.invoice_id ? html`<a href="#/invoices/${r.invoice_id}" title="Zobacz fakturę">${icon('file')}</a>` : '—') },
+      { label: 'Faktura', render: (r) => (r.invoice_id ? html`<a href="#/invoices/${r.invoice_id}" title="Zobacz fakturę">${icon('file')}</a>` : '-') },
       { label: 'Brutto', cls: 'num', sort: 'total_gross', render: (r) => html`<span class="strong">${money(r.total_gross)}</span>` },
     ],
     onRowClick: (r) => (location.hash = `#/orders/${r.id}`),
@@ -38,13 +38,13 @@ export function contractorPicker(contractors, selected, { label = 'Kontrahent', 
   return html`<div class="field full"><label for="contractor_id">${label}<span class="req">*</span></label>
     <div class="row-gap picker">
       <select id="contractor_id" name="contractor_id" required>
-        <option value="">— wybierz —</option>
+        <option value="">- wybierz -</option>
         ${contractors.filter((c) => filter(c) || String(c.id) === String(selected)).map((c) =>
           html`<option value="${c.id}" ${String(c.id) === String(selected ?? '') ? raw('selected') : ''}>${c.name}${c.nip ? ` (NIP ${c.nip})` : ''}</option>`)}
       </select>
       <button type="button" class="btn" data-new-contractor title="Dodaj nowego kontrahenta">${icon('plus')} Nowy</button>
     </div>
-    ${contractors.length ? '' : html`<div class="hint">Brak kontrahentów – dodaj pierwszego przyciskiem „Nowy”.</div>`}</div>`;
+    ${contractors.length ? '' : html`<div class="hint">Brak kontrahentów - dodaj pierwszego przyciskiem „Nowy”.</div>`}</div>`;
 }
 
 export function bindContractorPicker(form, opts) {
@@ -165,7 +165,7 @@ export async function renderOrder(el, ctx) {
           <dt>Termin realizacji</dt><dd>${fmtDate(o.delivery_date)}</dd>
           <dt>Magazyn</dt><dd>${o.stock_applied ? 'Towar wydany z magazynu' : 'Towar nie został jeszcze wydany'}</dd>
           <dt>Ostatnia zmiana</dt><dd>${fmtDateTime(o.updated_at)}</dd>
-          <dt>Uwagi</dt><dd>${o.notes || '—'}</dd>
+          <dt>Uwagi</dt><dd>${o.notes || '-'}</dd>
         </dl></div></div>
       <div class="card no-print"><div class="card-head"><h2>Status</h2></div><div class="card-body">
         <p class="muted small">Oznaczenie jako zrealizowane automatycznie zdejmuje towary ze stanu magazynowego. Anulowanie zrealizowanego zamówienia przywraca stany.</p>

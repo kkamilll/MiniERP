@@ -6,7 +6,7 @@ export function itemsEditor(container, items, products, { onChange } = {}) {
 
   const productOptions = (it) => {
     const opts = products.map((p) => html`<option value="${p.id}" ${String(p.id) === String(it.product_id ?? '') ? raw('selected') : ''}>${p.name} (${p.sku})</option>`);
-    // Produkt mógł zostać dezaktywowany – zachowujemy powiązanie
+    // Produkt mógł zostać dezaktywowany - zachowujemy powiązanie
     if (it.product_id && !pmap.has(String(it.product_id))) {
       opts.unshift(html`<option value="${it.product_id}" selected>${it.name} (archiwalny)</option>`);
     }
@@ -15,14 +15,14 @@ export function itemsEditor(container, items, products, { onChange } = {}) {
 
   const rowHtml = (it = {}) => html`<tr>
     <td class="c-product" data-label="Produkt z kartoteki"><select data-f="product_id" aria-label="Produkt">
-      <option value="">— pozycja ręczna —</option>${productOptions(it)}</select></td>
+      <option value="">- pozycja ręczna -</option>${productOptions(it)}</select></td>
     <td class="c-name" data-label="Nazwa"><input data-f="name" value="${it.name ?? ''}" maxlength="200" aria-label="Nazwa pozycji" placeholder="Nazwa towaru lub usługi"></td>
     <td class="c-qty" data-label="Ilość"><input data-f="qty" inputmode="decimal" value="${it.qty != null ? String(it.qty).replace('.', ',') : '1'}" aria-label="Ilość"></td>
     <td class="c-unit" data-label="J.m."><input data-f="unit" value="${it.unit ?? 'szt.'}" maxlength="20" aria-label="Jednostka"></td>
     <td class="c-price" data-label="Cena netto"><input data-f="price_net" inputmode="decimal" value="${it.price_net != null ? moneyInput(it.price_net) : ''}" aria-label="Cena netto" placeholder="0,00"></td>
     <td class="c-vat" data-label="VAT"><select data-f="vat_rate" aria-label="Stawka VAT">${VAT_OPTIONS.map(([v, l]) =>
       html`<option value="${v}" ${Number(it.vat_rate ?? 23) === v ? raw('selected') : ''}>${l}</option>`)}</select></td>
-    <td class="c-total" data-label="Wartość brutto" data-total>—</td>
+    <td class="c-total" data-label="Wartość brutto" data-total>-</td>
     <td class="c-del"><button type="button" class="icon-btn danger" data-remove aria-label="Usuń pozycję" title="Usuń pozycję">${icon('trash')}</button></td>
   </tr>`;
 

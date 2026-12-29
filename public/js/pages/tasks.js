@@ -11,12 +11,12 @@ async function editTask(existing = null) {
     body: html`${formGrid([
       { name: 'title', label: 'Tytuł', required: true, max: 200, full: true },
       { name: 'description', label: 'Opis', type: 'textarea', full: true, max: 4000, rows: 4 },
-      { name: 'assigned_to', label: 'Przypisane do', type: 'select', options: [['', '— nikt —'], ...users.map((u) => [u.id, u.full_name])] },
+      { name: 'assigned_to', label: 'Przypisane do', type: 'select', options: [['', '- nikt -'], ...users.map((u) => [u.id, u.full_name])] },
       { name: 'due_date', label: 'Termin', type: 'date' },
       { name: 'priority', label: 'Priorytet', type: 'select', options: Object.entries(LABELS.priority) },
       { name: 'status', label: 'Status', type: 'select', options: COLS },
     ], existing || { priority: 'normal', status: 'todo', assigned_to: state.user.id })}
-    ${existing ? html`<p class="muted small mt">Utworzył(a): ${existing.created_by_name || '—'} · ${fmtDate(existing.created_at)}</p>` : ''}
+    ${existing ? html`<p class="muted small mt">Utworzył(a): ${existing.created_by_name || '-'} · ${fmtDate(existing.created_at)}</p>` : ''}
     ${canDelete ? html`<button type="button" class="btn btn-ghost" data-del>${icon('trash')} Usuń zadanie</button>` : ''}`,
     onOpen: (form, close) => {
       $('[data-del]', form)?.addEventListener('click', async () => {
@@ -57,7 +57,7 @@ export async function renderTasks(el, ctx) {
 
   mount(el, html`
     <div class="page-head">
-      <div><h1>Zadania</h1><div class="sub">Tablica zadań zespołu – przeciągnij kartę, aby zmienić status</div></div>
+      <div><h1>Zadania</h1><div class="sub">Tablica zadań zespołu - przeciągnij kartę, aby zmienić status</div></div>
       <div class="actions">
         <label class="check btn"><input type="checkbox" data-mine ${filterMine ? 'checked' : ''}> Tylko moje</label>
         <button class="btn btn-primary" type="button" data-new>${icon('plus')} Nowe zadanie</button>

@@ -1,4 +1,4 @@
-// Jednorazowe kody czasowe TOTP (RFC 6238) – zgodne z Google Authenticator, Microsoft Authenticator, Authy itp.
+// Jednorazowe kody czasowe TOTP (RFC 6238) - zgodne z Google Authenticator, Microsoft Authenticator, Authy itp.
 import crypto from 'node:crypto';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -71,7 +71,7 @@ export function otpauthUri(secret, account, issuer = 'Mini ERP') {
   return `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=${STEP}`;
 }
 
-/** Kody awaryjne (jednorazowe) – w bazie tylko ich skróty. */
+/** Kody awaryjne (jednorazowe) - w bazie tylko ich skróty. */
 export function generateRecoveryCodes(n = 10) {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   return Array.from({ length: n }, () => {

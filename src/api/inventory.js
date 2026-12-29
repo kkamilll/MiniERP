@@ -61,7 +61,7 @@ route('POST', '/api/inventories', (ctx) => {
       if (p.is_service) continue;
       const diff = Math.round((it.counted - p.stock) * 1000) / 1000;
       if (diff === 0) continue;
-      moveStock({ productId: p.id, kind: 'adjust', qty: it.counted, note: d.note ? `Inwentaryzacja – ${d.note}` : 'Inwentaryzacja', ref: number, userId: ctx.user.id, allowNegative: true });
+      moveStock({ productId: p.id, kind: 'adjust', qty: it.counted, note: d.note ? `Inwentaryzacja - ${d.note}` : 'Inwentaryzacja', ref: number, userId: ctx.user.id, allowNegative: true });
       changed++;
       diffValue += Math.round(diff * p.purchase_price);
     }

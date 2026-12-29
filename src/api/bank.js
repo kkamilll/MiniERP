@@ -6,7 +6,7 @@ import { recordBankPayment } from './invoices.js';
 
 /**
  * Import wyciągu bankowego: dopasowanie wpływów do nieopłaconych faktur (po numerze w tytule,
- * a gdy go brak – po kwocie i kontrahencie) oraz wydatków do nieopłaconych kosztów.
+ * a gdy go brak - po kwocie i kontrahencie) oraz wydatków do nieopłaconych kosztów.
  * Najpierw podgląd (match), potem zatwierdzenie wybranych pozycji (apply). Ponowny import tego samego
  * wyciągu nie zaksięguje wpłat drugi raz (odcisk każdej operacji jest zapisywany przy wpłacie).
  */

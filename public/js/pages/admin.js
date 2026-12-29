@@ -24,9 +24,9 @@ async function editUser(existing = null) {
     title: existing ? `Edycja: ${existing.username}` : 'Nowy użytkownik',
     body: html`${formGrid(defs, existing || { role: 'employee', active: 1 })}
       <div class="notice mt small">
-        <strong>Pracownik</strong> – kontrahenci, zamówienia, magazyn (ruchy), zadania, podgląd faktur.<br>
-        <strong>Kierownik</strong> – dodatkowo faktury, koszty, raporty, produkty, usuwanie.<br>
-        <strong>Administrator</strong> – pełny dostęp, użytkownicy, ustawienia, dziennik, kopie zapasowe.
+        <strong>Pracownik</strong> - kontrahenci, zamówienia, magazyn (ruchy), zadania, podgląd faktur.<br>
+        <strong>Kierownik</strong> - dodatkowo faktury, koszty, raporty, produkty, usuwanie.<br>
+        <strong>Administrator</strong> - pełny dostęp, użytkownicy, ustawienia, dziennik, kopie zapasowe.
       </div>`,
     onSubmit: async (form, data) => {
       const res = existing
@@ -65,7 +65,7 @@ export function renderUsers(el) {
           list.reload();
         } catch (err) { showError(err); }
       } else if (action === 'reset2fa') {
-        if (!(await confirmDialog(`Wyłączyć logowanie dwuetapowe użytkownikowi „${row.username}”? Zrób to tylko wtedy, gdy zgubił telefon i kody awaryjne – po zalogowaniu powinien włączyć je ponownie.`, { danger: true, confirmLabel: 'Wyłącz 2FA' }))) return;
+        if (!(await confirmDialog(`Wyłączyć logowanie dwuetapowe użytkownikowi „${row.username}”? Zrób to tylko wtedy, gdy zgubił telefon i kody awaryjne - po zalogowaniu powinien włączyć je ponownie.`, { danger: true, confirmLabel: 'Wyłącz 2FA' }))) return;
         try { await api(`/api/users/${row.id}/reset-2fa`, { method: 'POST' }); toast('Wyłączono 2FA użytkownika'); list.reload(); } catch (err) { showError(err); }
       } else if (action === 'logout') {
         if (!(await confirmDialog(`Zakończyć wszystkie sesje użytkownika „${row.username}”?`))) return;
@@ -141,8 +141,8 @@ export async function renderSettings(el, ctx) {
   $('[data-backup-enc]', el).addEventListener('click', async () => {
     const ok = await modal({
       title: 'Kopia zaszyfrowana', size: 'sm', submitLabel: 'Utwórz i pobierz',
-      body: html`<p>Kopia obejmuje bazę i załączniki. Bez hasła nikt jej nie odczyta – możesz ją bezpiecznie trzymać na pendrivie lub w chmurze.</p>
-        <p class="muted small"><strong>Zapamiętaj hasło</strong> – bez niego kopii nie da się przywrócić. Odszyfrowanie: <span class="mono">npm run decrypt-backup -- plik.erpbak</span></p>
+      body: html`<p>Kopia obejmuje bazę i załączniki. Bez hasła nikt jej nie odczyta - możesz ją bezpiecznie trzymać na pendrivie lub w chmurze.</p>
+        <p class="muted small"><strong>Zapamiętaj hasło</strong> - bez niego kopii nie da się przywrócić. Odszyfrowanie: <span class="mono">npm run decrypt-backup -- plik.erpbak</span></p>
         ${formGrid([
           { name: 'password', label: 'Hasło do kopii (min. 12 znaków)', type: 'password', required: true, full: true, autocomplete: 'new-password' },
           { name: 'password2', label: 'Powtórz hasło', type: 'password', required: true, full: true, autocomplete: 'new-password' },
@@ -202,9 +202,9 @@ export function renderAudit(el) {
     filters: [{ name: 'action', label: 'Zdarzenie', options: [['', 'Wszystkie zdarzenia'], ...Object.entries(ACTIONS)] }],
     columns: [
       { label: 'Czas', render: (r) => html`<span class="nowrap">${fmtDateTime(r.created_at)}</span>` },
-      { label: 'Użytkownik', render: (r) => r.username || '—' },
+      { label: 'Użytkownik', render: (r) => r.username || '-' },
       { label: 'Zdarzenie', render: (r) => badge(ACTIONS[r.action] || r.action, ['login_failed', 'account_locked', 'delete'].includes(r.action) ? 'danger' : '') },
-      { label: 'Obiekt', render: (r) => (r.entity ? `${ENTITIES[r.entity] || r.entity}${r.entity_id ? ` #${r.entity_id}` : ''}` : '—') },
+      { label: 'Obiekt', render: (r) => (r.entity ? `${ENTITIES[r.entity] || r.entity}${r.entity_id ? ` #${r.entity_id}` : ''}` : '-') },
       { label: 'Szczegóły', render: (r) => html`<span class="small muted">${r.details || ''}</span>` },
       { label: 'IP', render: (r) => html`<span class="mono small">${r.ip || ''}</span>` },
     ],

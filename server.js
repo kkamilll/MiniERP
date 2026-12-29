@@ -51,7 +51,7 @@ function handleError(res, err) {
     body = { error: 'Rekord o takiej wartości już istnieje (np. powtórzony kod lub login)' };
   } else if (err?.code === 'ERR_SQLITE_ERROR' && /FOREIGN KEY constraint failed/.test(err.message)) {
     status = 409;
-    body = { error: 'Operacja niemożliwa – rekord jest powiązany z innymi danymi (np. fakturami lub zamówieniami)' };
+    body = { error: 'Operacja niemożliwa - rekord jest powiązany z innymi danymi (np. fakturami lub zamówieniami)' };
   } else {
     console.error(new Date().toISOString(), err);
   }
@@ -105,7 +105,7 @@ setInterval(runRecurringSafe, 60 * 60_000).unref();
 
 server.listen(config.port, config.host, () => {
   if (!['127.0.0.1', 'localhost', '::1'].includes(config.host) && !config.cookieSecure) {
-    console.warn('UWAGA: aplikacja jest dostępna w sieci bez HTTPS – hasła i dane płyną niezaszyfrowane.');
+    console.warn('UWAGA: aplikacja jest dostępna w sieci bez HTTPS - hasła i dane płyną niezaszyfrowane.');
     console.warn('       Używaj jej tylko w zaufanej sieci firmowej albo postaw przed nią HTTPS (np. Caddy) i ustaw COOKIE_SECURE=true.');
   }
   console.log(`Mini ERP działa: http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${config.port}`);

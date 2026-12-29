@@ -11,10 +11,10 @@ const LABELS = { date: 'Data', amount: 'Kwota', title: 'Tytuł', counterparty: '
 const CONF = {
   number: ['Numer dokumentu w tytule', 'success'],
   amount_party: ['Kwota i kontrahent', 'info'],
-  amount: ['Tylko kwota – sprawdź', 'warning'],
+  amount: ['Tylko kwota - sprawdź', 'warning'],
 };
 
-/** Niektóre banki dodają nad tabelą kilka wierszy nagłówka – szukamy wiersza z nazwami kolumn. */
+/** Niektóre banki dodają nad tabelą kilka wierszy nagłówka - szukamy wiersza z nazwami kolumn. */
 function findHeader(text) {
   const lines = text.split(/\r?\n/);
   const idx = lines.findIndex((l) => /data/i.test(l) && /kwota/i.test(l));
@@ -29,7 +29,7 @@ export function renderBank(el) {
   mount(el, html`
     <div class="page-head">
       <div><h1>Import wyciągu bankowego</h1>
-        <div class="sub">Wczytaj plik CSV z banku – system sam dopasuje wpłaty do faktur i wydatki do kosztów. Nic się nie zapisze, dopóki nie zatwierdzisz.</div></div>
+        <div class="sub">Wczytaj plik CSV z banku - system sam dopasuje wpłaty do faktur i wydatki do kosztów. Nic się nie zapisze, dopóki nie zatwierdzisz.</div></div>
       <div class="actions"><button class="btn btn-primary" type="button" data-pick>${icon('upload')} Wybierz plik CSV z banku</button></div>
     </div>
     <div data-body><div class="card"><div class="card-body">
@@ -71,7 +71,7 @@ export function renderBank(el) {
     mount(body, html`<div class="card"><div class="card-head"><h2>Kolumny w pliku</h2><span class="muted small">${rows.length} wierszy</span></div>
       <div class="card-body"><div class="form-grid cols-4">
         ${Object.entries(LABELS).map(([k, label]) => html`<div class="field"><label for="map_${k}">${label}</label>
-          <select id="map_${k}" data-map="${k}"><option value="">— brak —</option>${headers.map((h) => html`<option value="${h}" ${h === map[k] ? raw('selected') : ''}>${h}</option>`)}</select></div>`)}
+          <select id="map_${k}" data-map="${k}"><option value="">- brak -</option>${headers.map((h) => html`<option value="${h}" ${h === map[k] ? raw('selected') : ''}>${h}</option>`)}</select></div>`)}
       </div>
       <div class="row-gap mt"><button class="btn btn-primary" type="button" data-match>${icon('search')} Dopasuj operacje</button></div></div></div>
       <div data-result class="mt"></div>`);
@@ -111,7 +111,7 @@ export function renderBank(el) {
           <tbody>${matched.filter((r) => r.status !== 'invalid').map((r, i) => html`<tr class="${r.status === 'done' ? 'muted' : ''}">
             <td>${r.status === 'match' ? html`<input type="checkbox" data-row="${matched.indexOf(r)}" aria-label="Zaksięguj" ${r.confidence !== 'amount' ? raw('checked') : ''}>` : ''}</td>
             <td>${fmtDate(r.date)}</td>
-            <td><div class="clip">${r.title || '—'}</div><div class="muted small">${r.counterparty}</div></td>
+            <td><div class="clip">${r.title || '-'}</div><div class="muted small">${r.counterparty}</div></td>
             <td class="num ${r.amount < 0 ? 'neg-text' : ''}"><strong>${money(r.amount)}</strong></td>
             <td>${r.status === 'done' ? badge('Już zaksięgowane')
               : r.status === 'none' ? html`<span class="muted small">${r.amount > 0 ? 'Brak pasującej faktury' : 'Brak pasującego kosztu'}</span>`
@@ -119,7 +119,7 @@ export function renderBank(el) {
                 <div class="small mt-xs">${r.kind === 'invoice'
                   ? html`<a href="#/invoices/${r.target.id}" target="_blank" rel="noopener noreferrer">${r.target.label}</a> · ${r.target.contractor_name} · do zapłaty ${money(r.target.remaining)}`
                   : html`Koszt: ${r.target.label}${r.target.document_no ? ` (${r.target.document_no})` : ''}${r.target.contractor_name ? ` · ${r.target.contractor_name}` : ''}`}
-                  ${r.amount_diff > 0 ? html`<div class="overdue-text">Nadpłata ${money(r.amount_diff)} – zaksięgujemy tylko należność</div>` : ''}
+                  ${r.amount_diff > 0 ? html`<div class="overdue-text">Nadpłata ${money(r.amount_diff)} - zaksięgujemy tylko należność</div>` : ''}
                   ${r.amount_diff < 0 ? html`<div class="muted">Wpłata częściowa (brakuje ${money(-r.amount_diff)})</div>` : ''}</div>`}</td>
           </tr>`)}</tbody>
         </table></div>

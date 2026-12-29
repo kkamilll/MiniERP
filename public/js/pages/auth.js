@@ -29,7 +29,7 @@ function renderSecondFactor(root, ticket, { onLogin }) {
       const res = await api('/api/auth/2fa', { method: 'POST', body: { ticket, code: input.value.trim() } });
       Object.assign(state, { user: res.user, csrf: res.csrf, settings: res.settings });
       if (res.recovery_left !== undefined) {
-        toast(res.recovery_left <= 3 ? `Użyto kodu awaryjnego. Zostało ${res.recovery_left} – wygeneruj nowe w profilu.` : `Użyto kodu awaryjnego (zostało ${res.recovery_left}).`, 'info');
+        toast(res.recovery_left <= 3 ? `Użyto kodu awaryjnego. Zostało ${res.recovery_left} - wygeneruj nowe w profilu.` : `Użyto kodu awaryjnego (zostało ${res.recovery_left}).`, 'info');
       }
       onLogin();
     } catch (err) {

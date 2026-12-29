@@ -13,7 +13,7 @@ const BASE = {
 
 const SAFE_COLS = 'id, username, full_name, email, role, active, must_change_password, totp_enabled, last_login_at, created_at, (locked_until > CAST(strftime(\'%s\',\'now\') AS INTEGER) * 1000) AS locked';
 
-/** Lista aktywnych użytkowników (do przypisywania zadań) – dostępna dla wszystkich. */
+/** Lista aktywnych użytkowników (do przypisywania zadań) - dostępna dla wszystkich. */
 route('GET', '/api/users/lookup', () =>
   q.all('SELECT id, full_name, username FROM users WHERE active = 1 ORDER BY full_name COLLATE NOCASE'));
 

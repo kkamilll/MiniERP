@@ -66,11 +66,11 @@ export function runRecurring({ onlyId = null, user = null } = {}) {
       const owner = user || q.get('SELECT id, username FROM users WHERE id = ?', r.created_by)
         || q.get("SELECT id, username FROM users WHERE role = 'admin' AND active = 1 ORDER BY id LIMIT 1");
       const ctx = { user: owner, ip: null, audit: (a, e, eid, det) => audit({ user: owner }, a, e, eid, { ...det, auto: 'cykliczna' }) };
-      // Najwyżej 24 zaległe okresy na raz – zabezpieczenie przed błędną datą startu
+      // Najwyżej 24 zaległe okresy na raz - zabezpieczenie przed błędną datą startu
       for (let n = 0; n < 24 && r.active && r.next_date <= t; n++) {
         if (r.end_date && r.next_date > r.end_date) { r.active = 0; break; }
         const issue = r.next_date;
-        // Produkt mógł zostać usunięty z kartoteki – pozycja zostaje jako ręczna
+        // Produkt mógł zostać usunięty z kartoteki - pozycja zostaje jako ręczna
         const items = r.items.map((it) => ({
           ...it, name: fillPlaceholders(it.name, issue),
           product_id: it.product_id && q.get('SELECT 1 FROM products WHERE id = ?', it.product_id) ? it.product_id : null,
