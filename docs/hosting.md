@@ -26,7 +26,7 @@ Podgląd na komputerze: `npm ci && npm run build-demo`, a potem dowolny serwer p
 
 ```bash
 sudo useradd --system minierp
-sudo git clone https://github.com/kkamilll/MiniERP.git /opt/minierp
+sudo git clone https://github.com/kkamilll/miniERP.git /opt/minierp
 cd /opt/minierp
 sudo cp .env.example .env
 sudo chmod 600 .env

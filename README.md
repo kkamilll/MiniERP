@@ -2,7 +2,7 @@
 
 System ERP dla małej firmy w przeglądarce: sprzedaż, zakupy, magazyn, finanse i zadania.
 
-**[Zobacz demo](https://kkamilll.github.io/MiniERP/)** - działa bez logowania, dane są fikcyjne i znikają po odświeżeniu.
+**[Zobacz demo](https://kkamilll.github.io/miniERP/)** - działa bez logowania, dane są fikcyjne i znikają po odświeżeniu.
 
 ![Pulpit](docs/screenshot.png)
 
