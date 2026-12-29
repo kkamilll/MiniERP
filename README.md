@@ -55,7 +55,7 @@ ALLOWED_HOSTS=erp.twojafirma.pl
 
 Stan aplikacji: `GET /healthz`. Nie wystawiaj jej do internetu bez HTTPS. W Ustawieniach firmy pobierzesz kopię zaszyfrowaną AES-256 (baza i załączniki).
 
-Krok po kroku (VPS, Render, przeniesienie danych, kopie): [docs/hosting.md](docs/hosting.md).
+Krok po kroku (VPS, Render, przeniesienie danych, kopie): [docs/hosting.md](docs/hosting.md). Plany: [TODO.md](TODO.md).
 
 ## Bezpieczeństwo
 
