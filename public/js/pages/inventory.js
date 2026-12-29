@@ -120,11 +120,12 @@ export async function renderInventoryForm(el, ctx) {
   refreshSum();
 
   $('[data-save]', el).addEventListener('click', async (e) => {
+    const btn = e.currentTarget; // po await zdarzenie nie ma już currentTarget
     if (el.querySelector('[data-count].invalid')) return toast('Popraw błędne ilości (zaznaczone na czerwono)', 'error');
     if (!counted.size) return toast('Wpisz policzoną ilość przynajmniej jednego produktu', 'info');
     const changed = [...counted].filter(([id, n]) => Math.abs(n - byId.get(String(id)).stock) > 0.0005).length;
     if (!(await confirmDialog(`Zatwierdzić inwentaryzację? Stany ${changed} produktów zostaną wyrównane do policzonych ilości.`, { confirmLabel: 'Zatwierdź' }))) return;
-    e.currentTarget.disabled = true;
+    btn.disabled = true;
     try {
       const res = await api('/api/inventories', {
         method: 'POST',
@@ -132,7 +133,7 @@ export async function renderInventoryForm(el, ctx) {
       });
       toast(`Zatwierdzono ${res.number}: ${res.changed} korekt stanów`);
       location.hash = `#/stock/inventory/${res.id}`;
-    } catch (err) { showError(err); e.currentTarget.disabled = false; }
+    } catch (err) { showError(err); btn.disabled = false; }
   });
 }
 

@@ -46,7 +46,7 @@ async function stockMove(p) {
     size: 'sm',
     body: html`<p class="muted">Aktualny stan: <strong>${qtyFmt(p.stock)} ${p.unit}</strong></p>
       ${formGrid([
-        { name: 'kind', label: 'Rodzaj operacji', type: 'select', full: true, options: [['in', 'Przyjęcie (+)'], ['out', 'Wydanie (−)'], ['adjust', 'Inwentaryzacja - ustaw stan']] },
+        { name: 'kind', label: 'Rodzaj operacji', type: 'select', full: true, options: [['in', 'Przyjęcie (+)'], ['out', 'Wydanie (-)'], ['adjust', 'Inwentaryzacja - ustaw stan']] },
         { name: 'qty', label: 'Ilość', type: 'qty', required: true, full: true },
         { name: 'note', label: 'Uwagi (np. nr dokumentu PZ/WZ)', max: 200, full: true },
       ], {})}`,
@@ -136,13 +136,13 @@ export function renderMovements(el, ctx) {
     endpoint: '/api/stock-movements',
     searchPlaceholder: 'Szukaj po produkcie, uwagach, dokumencie…',
     defaultFilters: ctx.query.get('product') ? { product_id: ctx.query.get('product') } : {},
-    actions: html`<a class="btn" href="#/products">← Produkty</a> <a class="btn btn-primary" href="#/stock/receipt">${icon('truck')} Przyjęcie dostawy</a>`,
+    actions: html`<a class="btn" href="#/stock/inventory">${icon('clipboard')} Inwentaryzacja</a> <a class="btn btn-primary" href="#/stock/receipt">${icon('truck')} Przyjęcie dostawy</a>`,
     filters: [{ name: 'kind', label: 'Rodzaj', options: [['', 'Wszystkie'], ['in', 'Przyjęcia'], ['out', 'Wydania'], ['adjust', 'Korekty']] }],
     columns: [
       { label: 'Data', render: (r) => fmtDateTime(r.created_at) },
       { label: 'Produkt', render: (r) => html`<a href="#/products/${r.product_id}" class="strong">${r.product_name}</a> <span class="muted small mono">${r.sku}</span>` },
       { label: 'Rodzaj', render: (r) => badge(LABELS.movement[r.kind], { in: 'success', out: 'warning', adjust: 'info' }[r.kind]) },
-      { label: 'Ilość', cls: 'num', render: (r) => html`<span class="strong">${r.qty > 0 && r.kind !== 'out' ? '+' : r.kind === 'out' ? '−' : ''}${qtyFmt(Math.abs(r.qty))} ${r.unit}</span>` },
+      { label: 'Ilość', cls: 'num', render: (r) => html`<span class="strong">${r.qty > 0 && r.kind !== 'out' ? '+' : r.kind === 'out' ? '-' : ''}${qtyFmt(Math.abs(r.qty))} ${r.unit}</span>` },
       { label: 'Stan po', cls: 'num', render: (r) => `${qtyFmt(r.stock_after)} ${r.unit}` },
       { label: 'Dokument / uwagi', render: (r) => [r.ref, r.note].filter(Boolean).join(' · ') || '-' },
       { label: 'Użytkownik', render: (r) => r.user_name || '-' },
@@ -211,7 +211,7 @@ export async function renderProduct(el, ctx) {
       ${table([
         { label: 'Data', render: (m) => fmtDateTime(m.created_at) },
         { label: 'Rodzaj', render: (m) => badge(LABELS.movement[m.kind], { in: 'success', out: 'warning', adjust: 'info' }[m.kind]) },
-        { label: 'Ilość', cls: 'num', render: (m) => html`<strong>${m.kind === 'out' ? '−' : m.qty > 0 ? '+' : ''}${qtyFmt(Math.abs(m.qty))}</strong>` },
+        { label: 'Ilość', cls: 'num', render: (m) => html`<strong>${m.kind === 'out' ? '-' : m.qty > 0 ? '+' : ''}${qtyFmt(Math.abs(m.qty))}</strong>` },
         { label: 'Stan po', cls: 'num', render: (m) => qtyFmt(m.stock_after) },
         { label: 'Dokument / uwagi', render: (m) => [m.ref, m.note].filter(Boolean).join(' · ') || '-' },
         { label: 'Użytkownik', render: (m) => m.user_name || '-' },
@@ -258,8 +258,8 @@ export async function renderReceipt(el, ctx) {
             { name: 'contractor_id', label: 'Dostawca', type: 'select', options: [['', '- brak -'], ...suppliers.map((c) => [c.id, c.name])] },
             { name: 'document_no', label: 'Nr dokumentu dostawcy (WZ / faktura)', max: 60 },
             { name: 'note', label: 'Uwagi', max: 200, full: true },
-            { name: 'update_prices', label: 'Zaktualizuj ceny zakupu w kartotece', type: 'checkbox', full: true },
             ...(manager ? [
+              { name: 'update_prices', label: 'Zaktualizuj ceny zakupu w kartotece', type: 'checkbox', full: true },
               { name: 'create_expense', label: 'Zarejestruj zakup w kosztach (kategoria „Towary”)', type: 'checkbox' },
               { name: 'expense_paid', label: 'Koszt już opłacony', type: 'checkbox' },
             ] : []),
@@ -333,7 +333,7 @@ export async function renderReceipt(el, ctx) {
         method: 'POST',
         body: {
           receipt_date: d.receipt_date, contractor_id: d.contractor_id, document_no: d.document_no, note: d.note,
-          update_prices: d.update_prices, create_expense: d.create_expense || false, expense_paid: d.expense_paid || false, items,
+          update_prices: d.update_prices || false, create_expense: d.create_expense || false, expense_paid: d.expense_paid || false, items,
         },
       });
       invalidateLookup('products');

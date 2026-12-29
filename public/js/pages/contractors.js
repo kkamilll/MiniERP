@@ -2,6 +2,7 @@ import {
   amountInWords, api, can, confirmDialog, csvGet, fmtDate, formGrid, html, icon, importCsvDialog, invalidateLookup, invoiceBadge, LABELS, modal, money,
   mount, orderBadge, showError, table, toast, $,
 } from '../core.js';
+import { attachmentsPanel } from '../attachments.js';
 import { actionBtn, listPage } from '../list.js';
 
 const FIELDS = [
@@ -174,7 +175,9 @@ export async function renderContractor(el, ctx) {
           { label: 'Status', render: (r) => invoiceBadge(r) },
           { label: 'Brutto', cls: 'num', render: (r) => money(r.total_gross) },
         ], c.invoices, { empty: 'Brak faktur' })}</div>
+      ${can('manager') ? html`<div class="card"><div class="card-head"><h2>Załączniki</h2></div><div class="card-body" data-files></div></div>` : ''}
     </div>`);
+  if (can('manager')) attachmentsPanel($('[data-files]', el), 'contractor', c.id);
   $('[data-edit]', el).addEventListener('click', async () => { if (await editContractor(c)) renderContractor(el, ctx); });
 }
 

@@ -125,15 +125,16 @@ export function renderBank(el) {
         </table></div>
       </div>`);
     $('[data-apply]', box)?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget; // po await zdarzenie nie ma już currentTarget
       const items = [...box.querySelectorAll('[data-row]:checked')].map((c) => matched[Number(c.dataset.row)])
         .map((r) => ({ kind: r.kind, id: r.target.id, amount: r.amount / 100, date: r.date, ref: r.ref, title: r.title }));
       if (!items.length) return toast('Zaznacz operacje do zaksięgowania', 'info');
-      e.currentTarget.disabled = true;
+      btn.disabled = true;
       try {
         const res = await api('/api/bank/apply', { method: 'POST', body: { items } });
         toast(`Zaksięgowano: ${res.invoices} wpłat (${money(res.amount)}) i ${res.expenses} kosztów${res.skipped ? ` · pominięto ${res.skipped}` : ''}`);
         await runMatch();
-      } catch (err) { showError(err); e.currentTarget.disabled = false; }
+      } catch (err) { showError(err); btn.disabled = false; }
     });
   }
 }

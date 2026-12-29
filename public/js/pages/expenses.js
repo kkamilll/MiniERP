@@ -1,4 +1,5 @@
-import { $, addDays, api, badge, confirmDialog, csvMoney, fmtDate, formGrid, html, icon, lookup, modal, money, mount, PERIOD_OPTIONS, raw, showError, todayStr, toast, VAT_OPTIONS, vatLabel } from '../core.js';
+import { $, addDays, api, badge, confirmDialog, csvMoney, fmtDate, formGrid, html, icon, lookup, modal, money, PERIOD_OPTIONS, showError, todayStr, toast, VAT_OPTIONS, vatLabel } from '../core.js';
+import { attachmentsDialog } from '../attachments.js';
 import { actionBtn, listPage } from '../list.js';
 
 async function editExpense(existing = null) {
@@ -54,14 +55,15 @@ export function renderExpenses(el) {
     subtitle: 'Rejestr wydatków firmy',
     endpoint: '/api/expenses',
     searchPlaceholder: 'Szukaj po opisie, kategorii, dostawcy…',
-    actions: html`<button class="btn btn-primary" data-new type="button">${icon('plus')} Dodaj koszt</button>`,
+    actions: html`<a class="btn" href="#/bank">${icon('bank')} Import wyciągu</a>
+      <button class="btn btn-primary" data-new type="button">${icon('plus')} Dodaj koszt</button>`,
     filters: [
       { name: 'paid', label: 'Płatność', options: [['', 'Wszystkie'], ['1', 'Opłacone'], ['0', 'Do zapłaty'], ['overdue', 'Po terminie']] },
       { name: 'period', label: 'Okres', options: PERIOD_OPTIONS },
     ],
     columns: [
       { label: 'Data', sort: 'expense_date', render: (r) => fmtDate(r.expense_date) },
-      { label: 'Opis', render: (r) => html`<span class="strong">${r.description}</span>${r.document_no ? html`<div class="muted small">${r.document_no}</div>` : ''}` },
+      { label: 'Opis', render: (r) => html`<span class="strong">${r.description}</span>${r.files ? html` <span class="muted small" title="Liczba załączników">${icon('clip')}${r.files}</span>` : ''}${r.document_no ? html`<div class="muted small">${r.document_no}</div>` : ''}` },
       { label: 'Kategoria', sort: 'category', render: (r) => r.category },
       { label: 'Dostawca', render: (r) => r.contractor_name || '-' },
       { label: 'Netto', cls: 'num', render: (r) => money(r.amount_net) },
@@ -69,10 +71,11 @@ export function renderExpenses(el) {
       { label: 'Brutto', cls: 'num', sort: 'amount_gross', render: (r) => html`<span class="strong">${money(r.amount_gross)}</span>` },
       { label: 'Status', render: (r) => (r.paid ? html`${badge('Opłacone', 'success')}${r.cash_number ? html`<div class="muted small">${r.cash_number}</div>` : ''}`
         : html`${badge(r.overdue ? 'Po terminie' : 'Do zapłaty', r.overdue ? 'danger' : 'warning')}${r.due_date ? html`<div class="muted small">termin ${fmtDate(r.due_date)}</div>` : ''}`) },
-      { label: '', cls: 'actions', render: (r) => raw(`${r.paid ? '' : actionBtn('pay', 'money', 'Oznacz jako opłacone')}${actionBtn('edit', 'edit', 'Edytuj')}${actionBtn('delete', 'trash', 'Usuń', 'danger')}`) },
+      { label: '', cls: 'actions', render: (r) => html`${r.paid ? '' : actionBtn('pay', 'money', 'Oznacz jako opłacone')}${actionBtn('files', 'clip', r.files ? `Załączniki (${r.files})` : 'Załączniki')}${actionBtn('edit', 'edit', 'Edytuj')}${actionBtn('delete', 'trash', 'Usuń', 'danger')}` },
     ],
     onAction: async (action, row) => {
       if (action === 'edit') { if (await editExpense(row)) list.reload(); }
+      else if (action === 'files') { await attachmentsDialog('expense', row.id, row.description); list.reload(); }
       else if (action === 'pay') {
         const r = await modal({
           title: 'Zapłata kosztu', size: 'sm', submitLabel: 'Oznacz jako opłacone', submitClass: 'btn-success',

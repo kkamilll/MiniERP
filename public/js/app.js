@@ -8,6 +8,8 @@ import { renderInvoices, renderInvoice, renderInvoiceForm, renderCorrectionForm 
 import { renderExpenses } from './pages/expenses.js';
 import { renderQuotes, renderQuote, renderQuoteForm } from './pages/quotes.js';
 import { renderRecurringList, renderRecurring, renderRecurringForm } from './pages/recurring.js';
+import { renderBank } from './pages/bank.js';
+import { renderInventories, renderInventory, renderInventoryForm } from './pages/inventory.js';
 import { renderCash, renderCashDoc } from './pages/cash.js';
 import { renderCalendar } from './pages/calendar.js';
 import { renderTasks } from './pages/tasks.js';
@@ -33,6 +35,9 @@ const ROUTES = [
   ['/products/:id', renderProduct, 'Produkt'],
   ['/stock', renderMovements, 'Ruchy magazynowe'],
   ['/stock/receipt', renderReceipt, 'Przyjęcie dostawy'],
+  ['/stock/inventory', renderInventories, 'Inwentaryzacja'],
+  ['/stock/inventory/new', renderInventoryForm, 'Nowa inwentaryzacja', 'manager'],
+  ['/stock/inventory/:id', renderInventory, 'Inwentaryzacja'],
   ['/calendar', renderCalendar, 'Kalendarz'],
   ['/quotes', renderQuotes, 'Oferty'],
   ['/quotes/new', renderQuoteForm, 'Nowa oferta'],
@@ -42,6 +47,7 @@ const ROUTES = [
   ['/recurring/new', renderRecurringForm, 'Nowa faktura cykliczna', 'manager'],
   ['/recurring/:id', renderRecurring, 'Faktura cykliczna', 'manager'],
   ['/recurring/:id/edit', renderRecurringForm, 'Edycja faktury cyklicznej', 'manager'],
+  ['/bank', renderBank, 'Wyciąg bankowy', 'manager'],
   ['/cash', renderCash, 'Kasa', 'manager'],
   ['/cash/:id', renderCashDoc, 'Dokument kasowy', 'manager'],
   ['/orders', renderOrders, 'Zamówienia'],
@@ -80,9 +86,11 @@ const NAV = [
   { href: '/products', label: 'Produkty', icon: 'box', badge: 'low_stock', danger: true },
   { href: '/stock/receipt', label: 'Przyjęcie dostawy', icon: 'truck' },
   { href: '/stock', label: 'Ruchy magazynowe', icon: 'layers' },
+  { href: '/stock/inventory', label: 'Inwentaryzacja', icon: 'clipboard' },
   { section: 'Finanse', min: 'manager' },
   { href: '/expenses', label: 'Koszty', icon: 'wallet', min: 'manager', badge: 'expenses', danger: true },
   { href: '/cash', label: 'Kasa', icon: 'cash', min: 'manager' },
+  { href: '/bank', label: 'Wyciąg bankowy', icon: 'bank', min: 'manager' },
   { href: '/reports', label: 'Raporty', icon: 'chart', min: 'manager' },
   { section: 'Administracja', min: 'admin' },
   { href: '/users', label: 'Użytkownicy', icon: 'users', min: 'admin' },
@@ -205,7 +213,7 @@ document.addEventListener('keydown', (e) => {
 
 /* ------------------------------ Liczniki w menu ------------------------------ */
 let badgesAt = 0;
-export async function refreshBadges(force = false) {
+async function refreshBadges(force = false) {
   if (!state.user || (!force && Date.now() - badgesAt < 20_000)) return;
   badgesAt = Date.now();
   try {
@@ -226,7 +234,7 @@ async function logout() {
   route();
 }
 
-export async function route() {
+async function route() {
   const token = ++routeToken;
   const hash = location.hash.replace(/^#/, '') || '/dashboard';
   const [path, qs] = hash.split('?');
@@ -247,7 +255,9 @@ export async function route() {
   }
 
   if (!$('#view')) renderShell();
-  const view = $('#view');
+  // Nowy, pusty element przy każdej zmianie strony - inaczej zostałyby na nim nasłuchy poprzednich widoków
+  const view = $('#view').cloneNode(false);
+  $('#view').replaceWith(view);
   const r = ROUTES.find((x) => x.re.test(path));
 
   // Aktywna pozycja menu: najdłuższy pasujący prefiks (np. /stock/receipt zamiast /stock)
