@@ -1,17 +1,24 @@
 # Hosting
 
-Aplikacja potrzebuje serwera z Node.js 22.13 lub nowszym i trwałego dysku. GitHub Pages, Vercel i Netlify się nie nadają: nie zachowają pliku bazy.
+Demo działa na GitHub Pages. Do prawdziwej pracy aplikacja potrzebuje komputera lub serwera z Node.js 22.13 lub nowszym i trwałym dyskiem.
 
 ## Porównanie
 
-| | Na komputerze (teraz) | Własny serwer (VPS) | Render, Railway, Fly.io | Później: kilka serwerów |
-| --- | --- | --- | --- | --- |
-| Baza | SQLite | SQLite | SQLite na płatnym trwałym dysku | PostgreSQL, np. Neon lub Supabase |
-| Gdzie są dane | `data/erp.db`, załączniki w `data/attachments/` | ścieżka w `DB_FILE`, załączniki obok | dysk podłączony do usługi | w usłudze bazodanowej |
-| HTTPS | niepotrzebny | Caddy | jest | jest |
-| Zmiany w kodzie | nie | nie | nie | tak: `src/db.js` i zapytania w `src/api/` |
+| | GitHub Pages (demo) | Na komputerze | Własny serwer (VPS) | Render, Railway, Fly.io | Później: kilka serwerów |
+| --- | --- | --- | --- | --- | --- |
+| Baza | SQLite w przeglądarce | SQLite | SQLite | SQLite na płatnym trwałym dysku | PostgreSQL, np. Neon lub Supabase |
+| Gdzie są dane | w pamięci karty, znikają po odświeżeniu | `data/erp.db`, załączniki w `data/attachments/` | ścieżka w `DB_FILE`, załączniki obok | dysk podłączony do usługi | w usłudze bazodanowej |
+| HTTPS | jest | niepotrzebny | Caddy | jest | jest |
+| Zmiany w kodzie | nie | nie | nie | nie | tak: `src/db.js` i zapytania w `src/api/` |
 
 SQLite to jeden plik obsługiwany przez samą aplikację, więc nie trzeba instalować ani opłacać serwera bazy. Wystarcza, dopóki aplikacja działa w jednej kopii.
+
+## Demo: GitHub Pages
+
+1. W repozytorium: Settings, Pages, Source: **GitHub Actions** (raz).
+2. Każde wypchnięcie na `main` uruchamia testy, a potem publikuje demo.
+
+Podgląd na komputerze: `npm ci && npm run build-demo`, a potem dowolny serwer plików w katalogu `dist/`. Demo nie służy do pracy: nie zapisuje danych i ma jawne hasło.
 
 ## Opcja A: własny serwer (VPS)
 
@@ -84,6 +91,8 @@ DB_FILE=/var/data/erp.db
 ```
 
 Kopie i załączniki trafią do katalogu obok bazy. Adres do sprawdzania stanu: `/healthz`. Hasło tymczasowe znajdziesz w logach.
+
+Po zalogowaniu sprawdź swój adres IP w profilu na liście urządzeń. Jeśli to nie Twój adres, hosting ma więcej niż jedno proxy: ustaw `TRUST_PROXY=2`. Od tego zależy limit prób logowania.
 
 ## Po wdrożeniu
 

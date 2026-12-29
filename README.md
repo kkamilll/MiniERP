@@ -1,6 +1,8 @@
 # Mini ERP
 
-System ERP dla małej firmy w przeglądarce: sprzedaż, zakupy, magazyn, finanse i zadania, bez zewnętrznych zależności.
+System ERP dla małej firmy w przeglądarce: sprzedaż, zakupy, magazyn, finanse i zadania.
+
+**[Zobacz demo](https://kkamilll.github.io/MiniERP/)** - działa bez logowania, dane są fikcyjne i znikają po odświeżeniu.
 
 ![Pulpit](docs/screenshot.png)
 
@@ -25,19 +27,20 @@ Przy pierwszym starcie w konsoli pojawi się login `admin` i losowe hasło tymcz
 | Komenda | Opis |
 | --- | --- |
 | `npm run demo` | Dane demonstracyjne, tylko na pustej bazie |
-| `npm test` | Testy API |
+| `npm test` | Testy API, zabezpieczeń i interfejsu |
+| `npm ci && npm run build-demo` | Budowa demo do katalogu `dist/` (potrzebne też do testów interfejsu) |
 | `npm run reset-admin` | Reset hasła administratora |
 | `npm run decrypt-backup -- plik.erpbak` | Odszyfrowanie kopii zapasowej |
 
 ## Konfiguracja
 
-Wzór: [`.env.example`](.env.example).
+Wzór: [`.env.example`](.env.example). `npm start` nie czyta pliku `.env`, użyj `node --env-file=.env server.js`.
 
 | Zmienna | Domyślnie | Opis |
 | --- | --- | --- |
 | `PORT`, `HOST` | `3000`, `127.0.0.1` | Port i adres nasłuchu |
 | `COOKIE_SECURE` | `false` | `true` przy HTTPS: ciasteczko `Secure` i HSTS |
-| `TRUST_PROXY` | `false` | `true` tylko za zaufanym reverse proxy |
+| `TRUST_PROXY` | `false` | `true` tylko za zaufanym reverse proxy (kilka proxy: ich liczba) |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Dozwolone adresy aplikacji |
 | `DB_FILE` | `data/erp.db` | Plik bazy |
 | `BACKUP_DIR`, `BACKUP_KEEP` | `data/backups`, `14` | Katalog i liczba dziennych kopii (`0` wyłącza) |
@@ -49,6 +52,7 @@ Wzór: [`.env.example`](.env.example).
 
 | | Gdzie | Baza | Co trzeba zrobić |
 | --- | --- | --- | --- |
+| **Teraz** | GitHub Pages (demo) | SQLite w pamięci przeglądarki | nic, publikuje się po każdym wypchnięciu na `main` |
 | **Teraz** | Na komputerze | SQLite | `npm start` |
 | **Może być** | Własny serwer (VPS) | SQLite | Node.js, domena i HTTPS (Caddy) |
 | **Może być** | Render, Railway, Fly.io | SQLite | podłączyć repozytorium i płatny trwały dysk |
@@ -68,20 +72,24 @@ Krok po kroku (VPS, Render, przeniesienie danych, kopie): [docs/hosting.md](docs
 
 ## Bezpieczeństwo
 
-Hasła haszowane scryptem, opcjonalne logowanie dwuetapowe z kodami awaryjnymi, blokada po 5 błędnych próbach, sesje w bazie jako skróty, ochrona CSRF i przed DNS rebinding, ścisłe CSP, zapytania parametryzowane, sprawdzanie zawartości plików.
+- **Logowanie:** hasła haszowane scryptem, opcjonalny drugi krok z kodami awaryjnymi, blokada po 5 błędnych próbach
+- **Uprawnienia:** trzy role sprawdzane na serwerze, dziennik zdarzeń
+- **Dane:** zapytania parametryzowane, ścisłe CSP, ochrona CSRF i przed DNS rebinding, sprawdzanie zawartości plików
+- **Kopie:** codzienna kopia bazy i kopia na żądanie szyfrowana AES-256
 
 ## Budowa
 
-Node.js bez zewnętrznych bibliotek i wbudowane SQLite.
+Node.js bez zewnętrznych bibliotek i wbudowane SQLite. Demo uruchamia ten sam kod w przeglądarce dzięki [sql.js](https://github.com/sql-js/sql.js).
 
 ```
 server.js   start serwera
 src/        API i logika
 public/     interfejs
-scripts/    dane demo, kopie, reset hasła
-tests/      testy API
+demo/       uruchomienie API w przeglądarce
+scripts/    dane i budowa demo, kopie, reset hasła
+tests/      testy
 ```
 
-## Autor
+## Autor i licencja
 
-[Kamil](https://github.com/kkamilll)
+[Kamil](https://github.com/kkamilll). Projekt nie ma licencji open source: kod można oglądać, a użycie wymaga zgody autora.
